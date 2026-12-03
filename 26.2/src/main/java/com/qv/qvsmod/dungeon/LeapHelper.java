@@ -84,6 +84,8 @@ public final class LeapHelper {
 		gates = 0;
 		afterGate.clear();
 		s4Helping = null;
+		archerS4Looked = false;
+		archerS4Wait = null;
 	}
 
 	/** The class used for cues: the one picked in the menu, else the one seen in the tab list. */
@@ -175,7 +177,10 @@ public final class LeapHelper {
 	private static final double NEXT_TO = 3.5;
 
 	/** Where this player is, if your game can see them (null if not). */
+	static java.util.function.Function<String, double[]> testPos = null; // offline tests: where players stand
+
 	private static double[] posOf(String name) {
+		if (testPos != null) return name == null ? null : testPos.apply(name);
 		Minecraft mc = Minecraft.getInstance();
 		if (mc == null || mc.level == null || mc.player == null || name == null || name.isEmpty()) return null;
 		net.minecraft.world.entity.player.Player found = null;
@@ -982,6 +987,64 @@ public final class LeapHelper {
 		return null;
 	}
 
+	/** Archer, section 4: the Healer help leap has been looked at (it only happens once). */
+	private static boolean archerS4Looked = false;
+	private static String archerS4Wait = null;
+
+	/**
+	 * Archer, section 4 (Wait & Help on), once your terminal is done:
+	 * 1. if the Healer hasn't done his terminal, leap to the Healer, once. Never on to the Berserk or Tank.
+	 * 2. leap to the Mage early once both section 4 levers are done, as long as the Tank and Berserk are
+	 *    out doing their own terminals. If one of them is in (or behind) the core with work left (their
+	 *    terminal, or the Berserk's device), they can't come back out, so you stay and do it: the leap to
+	 *    the Mage then waits for the section to be done.
+	 * Runs on every section 4 terminal / lever / device, and twice a second (people move).
+	 */
+	private static void archerS4() {
+		if (fired.contains("s4") || !"Archer".equals(cls())) return;
+		if (Party.work(4, Party.myName()).terminals < 1) return; // your own terminal first
+		if (!archerS4Looked) {
+			archerS4Looked = true;
+			if (!Party.nameOf("Healer").isEmpty() && !Party.classDead("Healer") && Party.workOf(4, "Healer").terminals < 1) {
+				leapTo(index("Healer"), "section 4: help the Healer, not done yet");
+				return;
+			}
+		}
+		if (Party.levers(4) < 2) return;
+		for (String cand : new String[]{"Tank", "Berserk"}) {
+			String name = Party.nameOf(cand);
+			if (name.isEmpty() || Party.classDead(cand)) continue;
+			Party.Work w = Party.workOf(4, cand);
+			boolean left = w.terminals < 1 || (cand.equals("Berserk") && Party.devices(4) < 1);
+			if (!left) continue; // done: wherever they are is fine
+			double[] at = posOf(name);
+			String why = at == null ? cand + " can't be seen" : inCore(at) ? cand + " is in the core with " + (w.terminals < 1 ? "his terminal" : "the device") + " not done" : null;
+			if (why != null) {
+				if (!why.equals(archerS4Wait)) {
+					archerS4Wait = why;
+					debug("section 4: " + why + ", staying (Mage when the section is done)");
+				}
+				return;
+			}
+		}
+		if (fired.add("s4")) leapTo(rule("s4"), "section 4: both levers done, Tank and Berserk on their terminals", "s4");
+	}
+
+	/**
+	 * In (or behind) the core? Past the core entrance, which is halfway between your saved OUTCORE and
+	 * INCORE spots (without them: the usual place, z 49.5 and 62 at x 54).
+	 */
+	static boolean inCore(double[] p) {
+		var spots = QvConfig.get().leapSpots;
+		QvConfig.Spot in = spots.get("INCORE"), out = spots.get("OUTCORE");
+		double cx = in != null ? in.x : 54, cy = in != null ? in.y : 114;
+		double zIn = in != null ? in.z : 62, zOut = out != null ? out.z : 49.5;
+		double gate = (zIn + zOut) / 2, dir = Math.signum(zIn - zOut);
+		if (dir == 0) dir = 1;
+		double depth = (p[2] - gate) * dir; // how far past the entrance, into the core
+		return depth >= 0 && depth <= 60 && Math.abs(p[0] - cx) <= 16 && p[1] >= cy - 10 && p[1] <= cy + 20;
+	}
+
 	/** Section 4 Wait & Help: who you last leaped to, so it doesn't leap to them twice. */
 	private static String s4Helping = null;
 
@@ -1050,7 +1113,8 @@ public final class LeapHelper {
 			}
 		} else if (section == 4) {
 			if (!cl.equals("Mage") && helpOn() && rule("s4Help") == 1) {
-				s4Help(cl, p); // stay in section 4 and help whoever isn't done
+				if (cl.equals("Archer")) archerS4(); // Archer: help the Healer only, leave once the levers are done
+				else s4Help(cl, p); // stay in section 4 and help whoever isn't done
 			} else if (early() && cl.equals("Archer") && mine && p.kind() == 'T' && fired.add("s4")) {
 				// Archer: your section 4 terminal is done
 				leapTo(rule("s4"), "section 4: your terminal is done", "s4");
@@ -1202,8 +1266,12 @@ public final class LeapHelper {
 		return mc.player != null && line.contains(mc.player.getName().getString());
 	}
 
+	private static int s4Tick = 0;
+
 	static void tick() {
 		LeapSpots.tick();
+		// Archer, section 4: people move, so check the core every 10 ticks too
+		if (++s4Tick % 10 == 0 && bossOn() && helpOn() && rule("s4Help") == 1 && DungeonTracker.sectionNow() == 4) archerS4();
 		if (inputsBlocked()) holdKeysUp();
 		menuTick();
 		doorTick();

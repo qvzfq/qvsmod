@@ -5,7 +5,7 @@ It has HUD elements, chat features, dungeon splits, a dungeon score calculator, 
 
 Everything runs on your side (client-side). Every message the mod prints starts with **`QVmod: `**, and you can change that prefix.
 
-**Version 1.0.0** (first public release) (Minecraft 26.3 build) · Fabric Loader 0.20.1+ · Fabric API (26.3) · Java 25
+**Version 1.0.1** (Minecraft 26.3 build) · Fabric Loader 0.20.1+ · Fabric API (26.3) · Java 25
 
 ---
 
@@ -285,7 +285,11 @@ Mage never leaps during the crystals or the terminals.
 
 **Saving spots** (do it once, in a solo run): stand at the place and type `/qv spot save EE2` (or `EE3`, `OUTCORE`, `INCORE`, `SS`, any name). A spot counts within 5 blocks; change it with `/qv spot save NAME 8` or `/qv spot radius NAME 8`. The boss room is always at the same coordinates, so a spot works in every run. `/qv spot` says which spot you're at, `/qv spot list` lists them, `/qv spot remove NAME` deletes one, and `/qv spot scan` (or *Spot Scanner*) shows on your action bar which spot you're standing in and your coordinates, to check them.
 
-**S4: Wait & Help** (on for Archer, Berserk, Healer and Tank, in each class's leaps): in section 4, once your own terminal is done, you don't leave. You leap to whoever hasn't done their terminal yet: the **Healer** first, then the **Berserk**. You only leap to the **Tank** if he's doing **melody**. The **Archer** is never helped (one terminal, far up above the Tank's). It checks again every time someone finishes, so you move on to the next person; once there's nobody left to help (everyone done, or only the Tank left and he's not on melody) you leap on (your *Section 4* target, the Mage). Dead players are skipped. Off = the old way (leap on right after your terminal, or when the section is done).
+**S4: Wait & Help** (on for Archer, Berserk, Healer and Tank, in each class's leaps): in section 4, once your own terminal is done, you don't leave. You leap to whoever hasn't done their terminal yet: the **Healer** first, then the **Berserk**. You only leap to the **Tank** if he's doing **melody**. The **Archer** is never helped (one terminal, far up above the Tank's). It checks again every time someone finishes, so you move on to the next person; once there's nobody left to help (everyone done, or only the Tank left and he's not on melody) you leap on (your *Section 4* target, the Mage). Dead players are skipped.
+
+**Archer in S4** works a bit differently: after your terminal you only leap to the **Healer** (if he hasn't done his), never on to the Berserk or Tank. You then leap to the **Mage** as soon as **both S4 levers** are done, as long as the **Tank and Berserk** are out doing their own terminals. If either of them is **in (or behind) the core** with work left (his terminal, or the Berserk's device), he can't come back out, so you stay and do it, and the leap to the Mage waits until the section is done. "In the core" means past the core entrance, halfway between your saved **OUTCORE** and **INCORE** spots.
+
+Off = the old way (leap on right after your terminal, or when the section is done).
 
 *Help Teammates* off skips the "go help" leaps (including S4: Wait & Help) (Berserk after his device, Tank / Healer to the Berserk in section 2, Tank to the Archer in section 3); everything else stays.
 

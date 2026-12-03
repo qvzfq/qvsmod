@@ -199,6 +199,14 @@ public final class Party {
 		return WORK.computeIfAbsent(section, k -> new HashMap<>()).computeIfAbsent(name, k -> new Work());
 	}
 
+	/** Devices done by anyone in a section. */
+	public static int devices(int section) {
+		int n = 0;
+		Map<String, Work> m = WORK.get(section);
+		if (m != null) for (Work w : m.values()) n += w.devices;
+		return n;
+	}
+
 	/** Levers flipped by anyone in a section. */
 	public static int levers(int section) {
 		int n = 0;
