@@ -60,7 +60,7 @@ public final class LedgeWarning {
 		return new int[]{w, font.lineHeight * 3 + 4 + font.lineHeight + 6};
 	}
 
-	public static void draw(GuiGraphicsExtractor g, int w, boolean preview) {
+	public static void draw(GuiGraphicsExtractor g, int w, boolean preview, com.qv.qvsmod.hud.HudStyle st) {
 		State s = state(preview);
 		if (s == null) return;
 		Font font = Minecraft.getInstance().font;
@@ -81,10 +81,11 @@ public final class LedgeWarning {
 		}
 		var pose = g.pose();
 		pose.pushMatrix();
-		pose.translate(w / 2f, 2);
+		pose.translate(st.x(w, font.width(big) * 3), 2);
 		pose.scale(3, 3);
-		g.centeredText(font, big, 0, 0, color);
+		g.text(font, big, 0, 0, 0xFF000000 | st.label(color & 0xFFFFFF), st.shadow());
 		pose.popMatrix();
-		g.centeredText(font, distText(s), w / 2, font.lineHeight * 3 + 6, close ? 0xFFFF5555 : 0xFFFFFF55);
+		String dist = distText(s);
+		g.text(font, dist, st.x(w, font.width(dist)), font.lineHeight * 3 + 6, 0xFF000000 | st.value(close ? 0xFF5555 : 0xFFFF55), st.shadow());
 	}
 }

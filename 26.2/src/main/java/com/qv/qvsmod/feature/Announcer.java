@@ -89,7 +89,8 @@ public final class Announcer {
 	}
 
 	/** Draws the alert centred in its box. In the HUD editor a sample is shown. */
-	public static void draw(GuiGraphicsExtractor g, int w, boolean preview, boolean shadow) {
+	public static void draw(GuiGraphicsExtractor g, int w, boolean preview, com.qv.qvsmod.hud.HudStyle st) {
+		boolean shadow = st.shadow();
 		String t = title, sub = subtitle;
 		int a = alpha(), col = color;
 		if (a < 8) {
@@ -102,15 +103,15 @@ public final class Announcer {
 		Font font = Minecraft.getInstance().font;
 		var pose = g.pose();
 		pose.pushMatrix();
-		pose.translate(w / 2f, 1);
-		pose.scale(2f, 2f);
 		int tw = font.width(t);
+		pose.translate(st.x(w, tw * 2), 1);
+		pose.scale(2f, 2f);
 		if (QvConfig.get().alertsRgb) col = com.qv.qvsmod.config.HudColors.rainbow(0f);
-		g.text(font, t, -tw / 2, 0, (a << 24) | col, shadow);
+		g.text(font, t, 0, 0, (a << 24) | st.label(col), shadow);
 		pose.popMatrix();
 		if (sub != null && !sub.isEmpty()) {
 			int sw = font.width(sub);
-			g.text(font, sub, w / 2 - sw / 2, 20, (a << 24) | 0xDDDDDD, shadow);
+			g.text(font, sub, st.x(w, sw), 20, (a << 24) | st.value(0xDDDDDD), shadow);
 		}
 	}
 }

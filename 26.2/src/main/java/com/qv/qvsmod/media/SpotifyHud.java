@@ -40,7 +40,7 @@ public final class SpotifyHud {
 	}
 
 	/** Draws at (0,0); the caller already translated and scaled. */
-	public static void draw(GuiGraphicsExtractor g, int w, boolean preview) {
+	public static void draw(GuiGraphicsExtractor g, int w, boolean preview, com.qv.qvsmod.hud.HudStyle st) {
 		QvConfig c = QvConfig.get();
 		Font font = Minecraft.getInstance().font;
 		MediaBridge.Track t = visible();
@@ -51,8 +51,11 @@ public final class SpotifyHud {
 		long dur = t != null ? t.dur() : 229_000;
 
 		// panel with a thin light border and rounded corners
-		roundRect(g, 0, 0, w, PANEL_H, c.spotifyRgbBorder ? 0xFF000000 | com.qv.qvsmod.config.HudColors.rainbow(0f) : 0xFFC9C9BC);
-		roundRect(g, 1, 1, w - 2, PANEL_H - 2, 0xF21C1C1C);
+		if (st.bgMode() != 2) { // BG: Off hides the panel; BG: On uses your Opacity
+			int alpha = st.bgMode() == 1 ? st.bgAlpha() : 0xF2;
+			roundRect(g, 0, 0, w, PANEL_H, c.spotifyRgbBorder ? 0xFF000000 | com.qv.qvsmod.config.HudColors.rainbow(0f) : 0xFFC9C9BC);
+			roundRect(g, 1, 1, w - 2, PANEL_H - 2, (alpha << 24) | 0x1C1C1C);
+		}
 
 		int tx = 5;
 		if (c.mediaArt) {
@@ -82,17 +85,17 @@ public final class SpotifyHud {
 				textX = tx + 8;
 			}
 			String shown = c.mediaMarquee ? marquee(font, title, right - textX) : trim(font, title, right - textX);
-			g.text(font, shown, textX, y, 0xFFFFFFFF, true);
+			g.text(font, shown, textX, y, 0xFF000000 | st.label(0xFFFFFF), st.shadow(true));
 			y += 11;
 		}
 		if (c.mediaArtist) {
-			g.text(font, trim(font, artist, avail), tx, y, 0xFFA8A8A8, false);
+			g.text(font, trim(font, artist, avail), tx, y, 0xFF000000 | st.value(0xA8A8A8), st.shadow(false));
 		}
 
 		// progress bar + time
 		String time = pos >= 0 ? fmt(pos) + (dur > 0 ? " / " + fmt(dur) : "") : "";
 		int timeW = c.mediaTime && !time.isEmpty() ? font.width(time) : 0;
-		if (c.mediaTime && timeW > 0) g.text(font, time, right - timeW, 28, 0xFFB0B0B0, false);
+		if (c.mediaTime && timeW > 0) g.text(font, time, right - timeW, 28, 0xFF000000 | st.value(0xB0B0B0), st.shadow(false));
 		if (c.mediaBar && pos >= 0 && dur > 0) {
 			int barR = right - (timeW > 0 ? timeW + 5 : 0);
 			if (barR > tx + 10) {
@@ -105,7 +108,7 @@ public final class SpotifyHud {
 		String lyric = lyric(t, preview);
 		if (lyric != null) {
 			String l = trim(font, lyric, w - 4);
-			g.text(font, l, (w - font.width(l)) / 2, PANEL_H + 2, 0xFFFFFFFF, true);
+			g.text(font, l, st.x(w, font.width(l)), PANEL_H + 2, 0xFF000000 | st.label(0xFFFFFF), st.shadow(true));
 		}
 	}
 

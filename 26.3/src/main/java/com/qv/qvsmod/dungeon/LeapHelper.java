@@ -1418,7 +1418,8 @@ public final class LeapHelper {
 		return null;
 	}
 
-	public static void drawCue(GuiGraphicsExtractor g, int w, boolean preview, boolean shadow) {
+	public static void drawCue(GuiGraphicsExtractor g, int w, boolean preview, com.qv.qvsmod.hud.HudStyle st) {
+		boolean shadow = st.shadow();
 		String t = cue;
 		int a = alpha();
 		if (a < 8) {
@@ -1428,14 +1429,14 @@ public final class LeapHelper {
 		}
 		// flash for the first second so it catches your eye
 		long age = System.currentTimeMillis() - cueAt;
-		int col = !preview && age < 1000 && (age / 150) % 2 == 0 ? 0xFFFFFF
-				: QvConfig.get().leapCueRgb ? com.qv.qvsmod.config.HudColors.rainbow(0f) : 0xFF55FF;
+		int col = !preview && age < 1000 && (age / 150) % 2 == 0 ? st.value(0xFFFFFF) // Value colour = the flash
+				: st.label(QvConfig.get().leapCueRgb ? com.qv.qvsmod.config.HudColors.rainbow(0f) : 0xFF55FF);
 		Font font = Minecraft.getInstance().font;
 		var pose = g.pose();
 		pose.pushMatrix();
-		pose.translate(w / 2f, 2);
+		pose.translate(st.x(w, font.width(t) * 2), 2);
 		pose.scale(2f, 2f);
-		g.text(font, t, -font.width(t) / 2, 0, (a << 24) | col, shadow);
+		g.text(font, t, 0, 0, (a << 24) | col, shadow);
 		pose.popMatrix();
 	}
 

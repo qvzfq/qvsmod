@@ -45,7 +45,16 @@ public enum HudElementType {
 	public HudPos defaultPos() {
 		HudPos p = new HudPos(defaultEnabled, defaultX, defaultY);
 		p.scale = defaultScale;
+		p.align = defaultAlign();
 		return p;
+	}
+
+	/** Elements drawn centred in their box start on Align: Centre. */
+	public int defaultAlign() {
+		return switch (this) {
+			case ALERTS, LEAP_CUE, LEDGE, MASK_INVULN, SPOTIFY -> 1;
+			default -> 0;
+		};
 	}
 
 	/** Text elements: background, shadow, colours and alignment can be changed. */

@@ -127,52 +127,72 @@ public final class HudManager {
 		pose.pushMatrix();
 		pose.translate(box.x(), box.y());
 		pose.scale(box.scale(), box.scale());
-		if (box.type() == HudElementType.SPOTIFY) {
-			SpotifyHud.draw(g, box.w(), box.preview());
-			pose.popMatrix();
-			return;
-		}
-		if (box.type() == HudElementType.LEDGE) {
-			com.qv.qvsmod.feature.LedgeWarning.draw(g, box.w(), box.preview());
-			pose.popMatrix();
-			return;
-		}
 		HudPos pos = cfg.hud(box.type());
-		boolean shadow = pos.shadow == 1 || (pos.shadow == 0 && cfg.hudShadow);
-		if (box.type() == HudElementType.ALERTS) {
-			com.qv.qvsmod.feature.Announcer.draw(g, box.w(), box.preview(), shadow);
-			pose.popMatrix();
-			return;
-		}
-		if (box.type() == HudElementType.MASKS) {
-			com.qv.qvsmod.feature.MaskPops.drawTimers(g, box.w(), box.h(), box.preview(), shadow);
-			pose.popMatrix();
-			return;
-		}
-		if (box.type() == HudElementType.MASK_INVULN) {
-			com.qv.qvsmod.feature.MaskPops.drawInvuln(g, box.w(), box.preview(), shadow);
-			pose.popMatrix();
-			return;
-		}
-		if (box.type() == HudElementType.LEAP_CUE) {
-			com.qv.qvsmod.dungeon.LeapHelper.drawCue(g, box.w(), box.preview(), shadow);
+		HudStyle st = HudStyle.of(pos, box.type() == HudElementType.LEDGE || cfg.hudShadow);
+		boolean shadow = st.shadow();
+		if (box.type() == HudElementType.SPOTIFY) { // draws its own panel (BG / Opacity change it)
+			SpotifyHud.draw(g, box.w(), box.preview(), st);
 			pose.popMatrix();
 			return;
 		}
 		boolean bg = pos.bg == 1 || (pos.bg == 0 && switch (box.type()) {
 			case SPLITS -> cfg.splitsBackground;
 			case SCORE -> cfg.scoreBackground;
+			case LEDGE, ALERTS, LEAP_CUE, MASK_INVULN -> false;
 			default -> cfg.hudBackground;
 		});
 		if (bg) g.fill(0, 0, box.w(), box.h(), (Mth.clamp(pos.bgAlpha, 0, 255) << 24));
+		switch (box.type()) {
+			case LEDGE -> com.qv.qvsmod.feature.LedgeWarning.draw(g, box.w(), box.preview(), st);
+			case ALERTS -> com.qv.qvsmod.feature.Announcer.draw(g, box.w(), box.preview(), st);
+			case MASKS -> com.qv.qvsmod.feature.MaskPops.drawTimers(g, box.w(), box.h(), box.preview(), st);
+			case MASK_INVULN -> com.qv.qvsmod.feature.MaskPops.drawInvuln(g, box.w(), box.preview(), st);
+			case LEAP_CUE -> com.qv.qvsmod.dungeon.LeapHelper.drawCue(g, box.w(), box.preview(), st);
+			default -> {
+			}
+		}
+		if (box.lines().isEmpty()) {
+			pose.popMatrix();
+			return;
+		}
+		boolean recolor = (box.type() == HudElementType.SPLITS || box.type() == HudElementType.SCORE) && (st.label() >= 0 || st.value() >= 0);
 		int y = PAD;
-		for (Component line : box.lines()) {
+		for (Component line0 : box.lines()) {
+			Component line = recolor ? recolor(line0, st) : line0;
 			int lw = font.width(line);
 			int x = pos.align == 1 ? (box.w() - lw) / 2 : pos.align == 2 ? box.w() - PAD - lw : PAD;
 			g.text(font, line, x, y, 0xFFFFFFFF, shadow);
 			y += font.lineHeight + 1;
 		}
 		pose.popMatrix();
+	}
+
+	/**
+	 * Splits / Score colour their own text. When you pick a Label or Value colour for them, the part up to
+	 * the first ": " gets the label colour and the rest the value colour (bold etc. stay).
+	 */
+	private static Component recolor(Component line, HudStyle st) {
+		String all = line.getString();
+		int cut = all.indexOf(": ");
+		int split = cut < 0 ? 0 : cut + 2; // no ": " -> the whole line counts as a value
+		var out = Component.empty();
+		int[] at = {0};
+		line.visit((style, text) -> {
+			int start = at[0], end = start + text.length();
+			at[0] = end;
+			if (start < split) {
+				String a = text.substring(0, Math.min(text.length(), split - start));
+				net.minecraft.network.chat.Style s = st.label() >= 0 ? style.withColor(st.label()) : style;
+				out.append(Component.literal(a).withStyle(s));
+				text = text.substring(a.length());
+			}
+			if (!text.isEmpty()) {
+				net.minecraft.network.chat.Style s = st.value() >= 0 ? style.withColor(st.value()) : style;
+				out.append(Component.literal(text).withStyle(s));
+			}
+			return java.util.Optional.empty();
+		}, net.minecraft.network.chat.Style.EMPTY);
+		return out;
 	}
 
 	private static HudPos styling = null; // element whose lines are being built

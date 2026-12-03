@@ -111,13 +111,13 @@ Turn each element on or off in the **HUD** column. Right-click one to change its
 - **Drag** an element to move it.
 - **Scroll** over an element to resize it.
 - The bottom row resizes, shows or hides the selected element, selects the next one, or resets everything.
-- The row above it changes how the **selected element** looks, overriding the general HUD Style just for that one:
-  - **BG**: background Default / On / Off
+- The row above it changes how the **selected element** looks, overriding the general HUD Style just for that one. All of these work on **every** element:
+  - **BG**: background Default / On / Off (on the Spotify card it shows or hides the card's panel)
   - **Opacity**: background opacity (0–100%)
   - **Shadow**: text shadow Default / On / Off
-  - **Label / Value**: colours of the "Ping:" part and the number part (elements with labels)
-  - **Align**: text left, centred or right
-- The Spotify card and the ledge warning can be moved, resized and hidden; their look has its own settings in the menu.
+  - **Label / Value**: the two colours of the element. On text elements that's the "Ping:" part and the number. Elsewhere: Mask Timers = mask name / time, Invincibility = mask / seconds, Alerts = big text / small text, Leap Cue = text / flash, Ledge = big word / distance, Spotify = title and lyrics / artist and time, Splits and Score = name / time. *Default* keeps the element's own colours.
+  - **Align**: left, centred or right inside the element's box
+- The Spotify card and the ledge warning also have their own settings in the menu.
 
 **HUD Style** (HUD column) changes the label and value colors, the background, the text shadow and the size of the whole HUD.
 

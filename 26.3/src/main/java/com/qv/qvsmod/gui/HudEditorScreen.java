@@ -119,6 +119,7 @@ public class HudEditorScreen extends Screen {
 				pos.y = def.y;
 				pos.scale = def.scale;
 				pos.resetStyle();
+				pos.align = def.align;
 			}
 			refresh();
 		}).bounds(x + (w + gap) * 4, y, w, 20).build());
@@ -129,8 +130,6 @@ public class HudEditorScreen extends Screen {
 	/** Updates every button's text for the selected element. */
 	private void refresh() {
 		HudPos p = QvConfig.get().hud(selected);
-		boolean text = selected.textStyle();
-		boolean colors = selected.usesColors();
 		String[] names = com.qv.qvsmod.config.HudColors.NAMES;
 		toggleButton.setMessage(toggleLabel());
 		bgButton.setMessage(Component.literal("BG: " + TRI[p.bg % 3]));
@@ -139,13 +138,13 @@ public class HudEditorScreen extends Screen {
 		labelButton.setMessage(Component.literal("Label: " + (p.label < 0 ? "Default" : names[p.label % names.length])));
 		valueButton.setMessage(Component.literal("Value: " + (p.value < 0 ? "Default" : names[p.value % names.length])));
 		alignButton.setMessage(Component.literal("Align: " + ALIGN[p.align % 3]));
-		bgButton.active = text;
-		alphaButton.active = text;
-		shadowButton.active = text || selected == HudElementType.ALERTS || selected == HudElementType.LEAP_CUE
-				|| selected == HudElementType.MASKS || selected == HudElementType.MASK_INVULN;
-		labelButton.active = colors;
-		valueButton.active = colors;
-		alignButton.active = text;
+		// every element can change every part of its look
+		bgButton.active = true;
+		alphaButton.active = true;
+		shadowButton.active = true;
+		labelButton.active = true;
+		valueButton.active = true;
+		alignButton.active = true;
 	}
 
 	private Component toggleLabel() {

@@ -347,27 +347,33 @@ public final class MaskPops {
 	}
 
 	private static Component compact(List<Mask> ms, boolean preview) {
+		return compact(ms, preview, null);
+	}
+
+	private static Component compact(List<Mask> ms, boolean preview, com.qv.qvsmod.hud.HudStyle st) {
 		var out = Component.empty();
 		boolean first = true;
 		for (Mask m : ms) {
 			long l = preview ? sample(m) : left(m.ordinal());
 			if (!first) out.append(Component.literal("  ").withStyle(ChatFormatting.DARK_GRAY));
-			out.append(Component.literal(m.shortName.substring(0, 1) + " ").withColor(m.color));
-			out.append(Component.literal(l <= 0 ? "✔" : time(l)).withColor(timeColor(l, preview ? 180_000 : cooldown[m.ordinal()])));
+			int tc = timeColor(l, preview ? 180_000 : cooldown[m.ordinal()]);
+			out.append(Component.literal(m.shortName.substring(0, 1) + " ").withColor(st == null ? m.color : st.label(m.color)));
+			out.append(Component.literal(l <= 0 ? "✔" : time(l)).withColor(st == null ? tc : st.value(tc)));
 			first = false;
 		}
 		return out;
 	}
 
-	public static void drawTimers(GuiGraphicsExtractor g, int w, int h, boolean preview, boolean shadow) {
+	public static void drawTimers(GuiGraphicsExtractor g, int w, int h, boolean preview, com.qv.qvsmod.hud.HudStyle st) {
+		boolean shadow = st.shadow();
 		List<Mask> ms = shown(preview);
 		if (ms.isEmpty()) return;
 		QvConfig c = QvConfig.get();
 		Font f = Minecraft.getInstance().font;
-		if (c.hudBackground) g.fill(0, 0, w, h, 0x80000000);
 		int style = c.maskTimerStyle;
 		if (style == 3) {
-			g.text(f, compact(ms, preview), 2, 2, 0xFFFFFFFF, shadow);
+			Component line = compact(ms, preview, st);
+			g.text(f, line, st.x(w, f.width(line)), 2, 0xFFFFFFFF, shadow);
 			return;
 		}
 		int y = 2;
@@ -375,22 +381,25 @@ public final class MaskPops {
 			int i = m.ordinal();
 			long l = preview ? sample(m) : left(i), total = preview ? (m == Mask.BONZO ? 180_000 : m == Mask.SPIRIT ? 30_000 : 60_000) : Math.max(1, cooldown[i]);
 			boolean last = !preview && lastPop == m && l > 0;
-			Component name = Component.literal(m.shortName + ": ").withColor(m.color);
-			if (last) name = Component.literal("▶ ").withColor(m.color).append(name);
-			Component val = Component.literal(time(l)).withColor(timeColor(l, total));
+			int nameCol = st.label(m.color);
+			Component name = Component.literal(m.shortName + ": ").withColor(nameCol);
+			if (last) name = Component.literal("▶ ").withColor(nameCol).append(name);
+			Component val = Component.literal(time(l)).withColor(st.value(timeColor(l, total)));
+			Component line = Component.empty().append(name).append(val);
 			if (style == 1) { // icon + time
-				g.item(iconOf(m), 2, y);
-				g.text(f, Component.empty().append(name).append(val), 20, y + 4, 0xFFFFFFFF, shadow);
+				int x0 = st.x(w, 18 + f.width(line));
+				g.item(iconOf(m), x0, y);
+				g.text(f, line, x0 + 18, y + 4, 0xFFFFFFFF, shadow);
 				y += 18;
 			} else if (style == 2) { // name + bar
-				g.text(f, Component.empty().append(name).append(val), 2, y, 0xFFFFFFFF, shadow);
+				g.text(f, line, st.x(w, f.width(line)), y, 0xFFFFFFFF, shadow);
 				int bw = w - 4;
 				g.fill(2, y + 9, 2 + bw, y + 12, 0xFF333333);
 				int fill = l <= 0 ? bw : (int) Math.round(bw * (1 - (double) l / total));
 				g.fill(2, y + 9, 2 + fill, y + 12, 0xFF000000 | (l <= 0 ? 0x55FF55 : m.color));
 				y += 14;
 			} else { // list
-				g.text(f, Component.empty().append(name).append(val), 2, y, 0xFFFFFFFF, shadow);
+				g.text(f, line, st.x(w, f.width(line)), y, 0xFFFFFFFF, shadow);
 				y += ROW;
 			}
 		}
@@ -424,16 +433,17 @@ public final class MaskPops {
 		return new int[]{w, c.maskInvulnStyle == 2 || preview ? 16 : 11};
 	}
 
-	public static void drawInvuln(GuiGraphicsExtractor g, int w, boolean preview, boolean shadow) {
+	public static void drawInvuln(GuiGraphicsExtractor g, int w, boolean preview, com.qv.qvsmod.hud.HudStyle st) {
+		boolean shadow = st.shadow();
 		Mask m = invulnMask(preview);
 		if (m == null) return;
 		QvConfig c = QvConfig.get();
 		Font f = Minecraft.getInstance().font;
 		long l = invulnLeft(m.ordinal());
 		if (l <= 0) l = System.currentTimeMillis() - testAt < 3000 ? 3000 - (System.currentTimeMillis() - testAt) : preview ? 2400 : 0;
-		String t = m.shortName.toUpperCase(Locale.ROOT) + "  " + String.format(Locale.US, "%.1fs", l / 1000.0);
-		Component line = Component.literal(t).withColor(m.color).withStyle(ChatFormatting.BOLD);
-		g.text(f, line, (w - f.width(line)) / 2, 1, 0xFFFFFFFF, shadow);
+		Component line = Component.literal(m.shortName.toUpperCase(Locale.ROOT) + "  ").withColor(st.label(m.color)).withStyle(ChatFormatting.BOLD)
+				.append(Component.literal(String.format(Locale.US, "%.1fs", l / 1000.0)).withColor(st.value(m.color)).withStyle(ChatFormatting.BOLD));
+		g.text(f, line, st.x(w, f.width(line)), 1, 0xFFFFFFFF, shadow);
 		if (c.maskInvulnStyle == 2 || (preview && c.maskInvulnStyle != 1)) {
 			g.fill(2, 12, w - 2, 15, 0xFF333333);
 			int fill = (int) Math.round((w - 4) * Math.min(1.0, l / (double) m.invulnMs));

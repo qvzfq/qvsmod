@@ -151,6 +151,7 @@ public class QvConfig {
 	public int necronLeapTo = 2;   // Mage, after Necron dies: Healer
 	public int relicLeapTo = 1;    // Mage, after picking up your relic: Berserk
 	public boolean storm1Moved2 = false;
+	public boolean hudAlignAll = false;  // one-time: centred elements -> Align: Centre (Align now works on every element)
 	// After picking up an Energy Crystal in Maxor, per class (0 = no leap)
 	public int crystalMageTo = 1, crystalArcherTo = 0, crystalBersTo = 0, crystalHealerTo = 1, crystalTankTo = 4;
 	public boolean leapTargetsSet = false;
@@ -367,6 +368,13 @@ public class QvConfig {
 			HudPos pos = hud.get(t.id);
 			if (pos == null) hud.put(t.id, t.defaultPos());
 			else if (pos.scale < 0.5f || pos.scale > 3f) pos.scale = 1f;
+		}
+		if (!hudAlignAll) {
+			for (HudElementType t : HudElementType.values()) {
+				HudPos pos = hud.get(t.id);
+				if (pos != null && pos.align == 0) pos.align = t.defaultAlign();
+			}
+			hudAlignAll = true;
 		}
 		if (filters == null) filters = new ArrayList<>();
 		if (highlights == null) highlights = new ArrayList<>();
