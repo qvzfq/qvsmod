@@ -1,4 +1,5 @@
 {
   "key.category.qvsmod.main": "qvsmod",
-  "key.qvsmod.open_menu": "Open qvsmod menu"
+  "key.qvsmod.open_menu": "Open qvsmod menu",
+  "modmenu.github_releases": "Releases (downloads)"
 }

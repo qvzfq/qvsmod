@@ -231,7 +231,16 @@ public class QvConfig {
 	public int maskInvulnStyle = 2;        // 0 off, 1 text, 2 text + bar
 	public boolean maskAlwaysShow = false;
 	public boolean maskOnlyDungeons = true;
-	public int maskBonzoCd = 180, maskSpiritCd = 30, maskPhoenixCd = 60;     // popup when a newer qvsmod is on GitHub
+	public int maskBonzoCd = 180, maskSpiritCd = 30, maskPhoenixCd = 60;
+	// Spring Boots at the F7/M7 boss start
+	public boolean springSwap = false;
+	public boolean springBers = true, springArch = true, springOthers = false;
+	public int springMethod = 0;           // 0 /stats menu, 1 wardrobe slot, 2 command + click
+	public int springSlot = 1;             // wardrobe set
+	public String springCommand = "";      // e.g. a loadout command
+	public String springItem = "";         // item name to click in the menu that command opens
+	public boolean springClose = true;
+	public double springDelay = 0.0;     // popup when a newer qvsmod is on GitHub
 
 	// ---------- Custom font ----------
 	public boolean customFont = false;     // use the font picked here instead of the texture pack's / Minecraft's

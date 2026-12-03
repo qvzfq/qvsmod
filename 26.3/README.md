@@ -343,6 +343,17 @@ In the texts, `{mask}` is the full name (Bonzo's Mask, Spirit Mask, Phoenix), `{
 
 **Cooldowns**: the Spirit Mask is 30 s and the Phoenix 60 s. The Bonzo's Mask depends on your Dungeoneering level (180 s at the top, longer below), so qvsmod reads the "Cooldown: …s" line of the mask you were wearing. The numbers in the menu are only used when it can't. Invincibility is 3 s for both masks and 4 s for the Phoenix. *Test Pop* in the menu shows what a Bonzo pop looks like (without starting a cooldown or telling your party).
 
+## Spring Boots swap (F7 / M7)
+
+*DUNGEON → Spring Boots Swap* (off by default: it clicks in menus for you, which Hypixel could see as a macro). The moment the F7/M7 boss starts (Maxor's first line), it puts your **Spring Boots** on so Berserk and Archer can jump to the crystals right away. On for **Berserk** and **Archer** (your class from the Leap Helper); *As Mage/Healer/Tank* turns it on for the others. Skipped if you're already wearing Spring Boots.
+
+**Method**:
+- **/stats Menu** (default): runs `/stats`, finds the Spring Boots in the Stats & Equipment menu and clicks them (Hypixel equips them straight away).
+- **Wardrobe Slot**: runs `/wardrobe` and clicks the armor set number you pick (1–18; 10–18 go to page 2 first). Not clicked if that set is already on, since clicking it again would take it off.
+- **Command + Click**: runs your own **Command** (a loadout, anything) and clicks the item whose name contains **Click Item** in the menu it opens. Leave *Click Item* empty to only run the command.
+
+Then it closes the menu (*Close Menu After*). If Hypixel ignores a click it clicks again (up to 5 times), and it gives up after 6 seconds. *Delay* waits a moment after the boss starts (default 0). *Test Now* tries it right away so you can check your setup. With *Debug Messages* on it says what it did.
+
 ## Storm ledge warning (F7 / M7)
 
 During Storm, standing on the ledge at **X 34** between **Z 63 and Z 69**:

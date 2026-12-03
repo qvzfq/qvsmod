@@ -448,6 +448,18 @@ public class ClickGui extends Screen {
 		}
 		dungeon.modules.add(new Module("Boss Sound Volumes", "Make F7/M7 boss sounds quieter or louder by type (withers, lightning, explosions...). 0% = silent, 100% = normal, 200% = twice as loud. Use the Test buttons to hear them. Click to open.")
 				.with(vols.toArray(new Setting[0])));
+		dungeon.modules.add(new Module("Spring Boots Swap", "AUTOMATION (opt-in, Hypixel could see it as a macro). F7/M7: the moment the boss starts, puts your Spring Boots on so you can get to the crystals fast. /stats Menu: opens Stats & Equipment and clicks the Spring Boots in it. Wardrobe Slot: opens /wardrobe and clicks that armor set (not if it's already on). Command + Click: runs your command (a loadout...) and clicks the item with that name. Then closes the menu. Skipped if you're already wearing them.")
+				.toggle(() -> c.springSwap, v -> c.springSwap = v)
+				.with(new SToggle("As Berserk", () -> c.springBers, v -> c.springBers = v),
+						new SToggle("As Archer", () -> c.springArch, v -> c.springArch = v),
+						new SToggle("As Mage/Healer/Tank", () -> c.springOthers, v -> c.springOthers = v),
+						new SCycle("Method", com.qv.qvsmod.feature.SpringBoots.METHODS, () -> c.springMethod, v -> c.springMethod = v),
+						new SSlider("Wardrobe Slot", 1, 18, 1, () -> c.springSlot, v -> c.springSlot = (int) v, "%.0f"),
+						new SText("Command", 60, () -> c.springCommand, v -> c.springCommand = v),
+						new SText("Click Item", 60, () -> c.springItem, v -> c.springItem = v),
+						new SToggle("Close Menu After", () -> c.springClose, v -> c.springClose = v),
+						new SSlider("Delay", 0, 2, 0.1, () -> c.springDelay, v -> c.springDelay = v, "%.1fs"),
+						new SAction("Test Now", com.qv.qvsmod.feature.SpringBoots::test)));
 		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
 				.toggle(() -> c.maskPops, v -> c.maskPops = v)
 				.with(new SCycle("On Pop", new String[]{"Totem Animation", "Text Only", "Totem + Text", "Nothing"}, () -> c.maskPopEffect, v -> c.maskPopEffect = v),

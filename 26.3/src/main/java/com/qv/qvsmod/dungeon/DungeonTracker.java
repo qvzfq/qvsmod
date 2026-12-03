@@ -265,6 +265,7 @@ public final class DungeonTracker {
 		if (MARKS.containsKey(m)) return;
 		MARKS.put(m, new Stamp(System.currentTimeMillis(), ServerTicks.ticks()));
 		if (m == Mark.NECRON_DEAD) LeapHelper.necronDied();
+		if (m == Mark.BOSS_ENTRY && isFloor7()) com.qv.qvsmod.feature.SpringBoots.bossStarted();
 		if (m == Mark.TERM1) LeapHelper.sectionDone(1);
 		if (m == Mark.TERM2) LeapHelper.sectionDone(2);
 		if (m == Mark.TERM3) LeapHelper.sectionDone(3);
