@@ -48,7 +48,11 @@ public final class SpringBoots {
 			case "Mage", "Healer", "Tank" -> c.springOthers;
 			default -> false;
 		};
-		if (!mine) return;
+		if (!mine) {
+			debug("boss started, but it's off for " + (cls.isEmpty() ? "your class (unknown)" : cls));
+			return;
+		}
+		debug("boss started: putting Spring Boots on (" + cls + ")");
 		if (wearingSprings()) {
 			debug("already wearing Spring Boots");
 			return;

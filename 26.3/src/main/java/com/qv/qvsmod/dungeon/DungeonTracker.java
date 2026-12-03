@@ -261,11 +261,16 @@ public final class DungeonTracker {
 		}
 	}
 
+	/** The boss room was entered (by any of the ways it's detected). */
+	private static void bossEntered() {
+		if (isFloor7()) com.qv.qvsmod.feature.SpringBoots.bossStarted();
+	}
+
 	private static void mark(Mark m) {
 		if (MARKS.containsKey(m)) return;
 		MARKS.put(m, new Stamp(System.currentTimeMillis(), ServerTicks.ticks()));
 		if (m == Mark.NECRON_DEAD) LeapHelper.necronDied();
-		if (m == Mark.BOSS_ENTRY && isFloor7()) com.qv.qvsmod.feature.SpringBoots.bossStarted();
+		if (m == Mark.BOSS_ENTRY) bossEntered();
 		if (m == Mark.TERM1) LeapHelper.sectionDone(1);
 		if (m == Mark.TERM2) LeapHelper.sectionDone(2);
 		if (m == Mark.TERM3) LeapHelper.sectionDone(3);
@@ -805,6 +810,7 @@ public final class DungeonTracker {
 		if (bossLineAt != 0 && now - bossLineAt > 90_000) { // map never left: use the boss line after all
 			lastTrigger = "boss line (map stayed in slot 9)";
 			MARKS.putIfAbsent(Mark.BOSS_ENTRY, new Stamp(bossLineAt, ServerTicks.ticks() - (now - bossLineAt) / 50));
+			bossEntered();
 			return;
 		}
 		if (map) {
@@ -821,6 +827,7 @@ public final class DungeonTracker {
 			lastTrigger = "Magical Map left slot 9";
 			Stamp at = new Stamp(mapGoneAt, ServerTicks.ticks() - (now - mapGoneAt) / 50);
 			MARKS.putIfAbsent(Mark.BOSS_ENTRY, at);
+			bossEntered();
 			if (QvConfig.get().debugMessages) Msg.info(Component.literal("[debug] split mark BOSS_ENTRY by: Magical Map left slot 9").withStyle(ChatFormatting.DARK_GRAY));
 		}
 	}
