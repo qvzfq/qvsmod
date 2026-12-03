@@ -22,7 +22,7 @@ Want to build it yourself instead? Open a terminal in the `26.2/` or `26.3/` fol
 | [`26.2/`](26.2) | 26.2 | 0.19.3+ | 0.161.0+26.2 |
 | [`26.3/`](26.3) | 26.3 | 0.20.1+ | 0.166.2+26.3 |
 
-Both folders are the same mod (version 1.0.1). The 26.3 one has the changes Minecraft 26.3 needs (new key and mouse numbers after the move from GLFW to SDL, and two changed game methods). Keybinds saved with the 26.2 version are converted the first time the 26.3 version starts.
+Both folders are the same mod (version 1.0.2). The 26.3 one has the changes Minecraft 26.3 needs (new key and mouse numbers after the move from GLFW to SDL, and two changed game methods). Keybinds saved with the 26.2 version are converted the first time the 26.3 version starts.
 
 The full feature list and every setting is in each folder's README: [26.2/README.md](26.2/README.md), [26.3/README.md](26.3/README.md).
 

@@ -84,6 +84,13 @@ public final class HudManager {
 			lines = List.of();
 			w = size[0];
 			h = size[1];
+		} else if (type == HudElementType.MASKS || type == HudElementType.MASK_INVULN) {
+			int[] size = type == HudElementType.MASKS ? com.qv.qvsmod.feature.MaskPops.timersSize(preview)
+					: com.qv.qvsmod.feature.MaskPops.invulnSize(preview);
+			if (size == null) return null;
+			lines = List.of();
+			w = size[0];
+			h = size[1];
 		} else if (type == HudElementType.LEDGE) {
 			int[] size = com.qv.qvsmod.feature.LedgeWarning.size(preview);
 			if (size == null) return null;
@@ -134,6 +141,16 @@ public final class HudManager {
 		boolean shadow = pos.shadow == 1 || (pos.shadow == 0 && cfg.hudShadow);
 		if (box.type() == HudElementType.ALERTS) {
 			com.qv.qvsmod.feature.Announcer.draw(g, box.w(), box.preview(), shadow);
+			pose.popMatrix();
+			return;
+		}
+		if (box.type() == HudElementType.MASKS) {
+			com.qv.qvsmod.feature.MaskPops.drawTimers(g, box.w(), box.h(), box.preview(), shadow);
+			pose.popMatrix();
+			return;
+		}
+		if (box.type() == HudElementType.MASK_INVULN) {
+			com.qv.qvsmod.feature.MaskPops.drawInvuln(g, box.w(), box.preview(), shadow);
 			pose.popMatrix();
 			return;
 		}
@@ -202,7 +219,7 @@ public final class HudManager {
 			case SPLITS -> out.addAll(DungeonTracker.splitLines(preview));
 			case SCORE -> out.addAll(DungeonTracker.scoreLines(preview));
 			case STORM_TIMER -> out.addAll(com.qv.qvsmod.dungeon.LeapHelper.stormLines(preview, HudColors.label(styling), HudColors.value(styling)));
-			case SPOTIFY, LEDGE, ALERTS, LEAP_CUE -> {
+			case SPOTIFY, LEDGE, ALERTS, LEAP_CUE, MASKS, MASK_INVULN -> {
 			}
 			case TIMERS -> {
 				long now = System.currentTimeMillis();

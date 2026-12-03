@@ -141,7 +141,8 @@ public class HudEditorScreen extends Screen {
 		alignButton.setMessage(Component.literal("Align: " + ALIGN[p.align % 3]));
 		bgButton.active = text;
 		alphaButton.active = text;
-		shadowButton.active = text || selected == HudElementType.ALERTS || selected == HudElementType.LEAP_CUE;
+		shadowButton.active = text || selected == HudElementType.ALERTS || selected == HudElementType.LEAP_CUE
+				|| selected == HudElementType.MASKS || selected == HudElementType.MASK_INVULN;
 		labelButton.active = colors;
 		valueButton.active = colors;
 		alignButton.active = text;

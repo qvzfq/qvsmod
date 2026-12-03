@@ -5,7 +5,7 @@ It has HUD elements, chat features, dungeon splits, a dungeon score calculator, 
 
 Everything runs on your side (client-side). Every message the mod prints starts with **`QVmod: `**, and you can change that prefix.
 
-**Version 1.0.1** (Minecraft 26.3 build) · Fabric Loader 0.20.1+ · Fabric API (26.3) · Java 25
+**Version 1.0.2** (Minecraft 26.3 build) · Fabric Loader 0.20.1+ · Fabric API (26.3) · Java 25
 
 ---
 
@@ -17,7 +17,8 @@ Everything runs on your side (client-side). Every message the mod prints starts 
 4. [Dungeons: run splits](#dungeons-run-splits)
 5. [Dungeons: score calculator](#dungeons-score-calculator)
 6. [Storm tick timer and leap helper](#storm-tick-timer-and-leap-helper-f7--m7)
-6. [Mayor](#mayor)
+7. [Mask pops](#mask-pops)
+8. [Mayor](#mayor)
 7. [Custom chat messages and placeholders](#custom-chat-messages-and-placeholders)
 8. [Party and guild commands (`.qv`)](#party-and-guild-commands-qv)
 9. [Spotify / now playing](#spotify--now-playing)
@@ -98,6 +99,8 @@ Turn each element on or off in the **HUD** column. Right-click one to change its
 | Real Clock | Your local time |
 | Slayer Timer | Time since your slayer quest started. After the kill it shows the final time. |
 | Custom Timers | Countdowns from `/qv timer` |
+| Mask Timers | Cooldowns of your Bonzo's Mask, Spirit Mask and Phoenix pet (see [Mask pops](#mask-pops)) |
+| Invincibility Timer | The seconds of invincibility left after a mask or the Phoenix saved you |
 | Dungeon Splits | Live run splits ([see below](#dungeons-run-splits)) |
 | Dungeon Score | Live score estimate and what's missing for S+ |
 | Spotify | Now-playing card ([see below](#spotify--now-playing)) |
@@ -319,6 +322,26 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 **Hide Players** (*DUNGEON → Hide Players*): don't draw other players within *Within* blocks of you (default 2), and/or everyone for *For* seconds after you leap (default 1 s, from "You have teleported to …"). Only real players: Hypixel's player-shaped mobs still show. *Only In Dungeons* is on by default.
 
 **Boss Sound Volumes** (*DUNGEON → Boss Sound Volumes*, click to open): a volume slider for each kind of boss sound: *Withers*, *Wither Death*, *Lightning*, *Explosions*, *Fireballs & Skulls* and *Dragons*, each with a *Test* button. 0% = silent, 100% = normal, 200% = twice as loud. It's always active (at 100% nothing changes). *Only In Boss* (on by default) leaves these sounds alone outside the F7/M7 boss.
+
+## Mask pops
+
+*DUNGEON → Mask Pops* (on). When your **Bonzo's Mask**, **Spirit Mask** or **Phoenix** pet saves you from dying (their chat lines: "Your Bonzo's Mask saved your life!", "Second Wind Activated! Your Spirit Mask saved your life!", "Your Phoenix Pet saved you from certain death!"):
+
+- **On Pop**: the vanilla **totem animation**, just **your text** on screen, both, or nothing.
+- **Animation Item**: what the animation shows: a **Totem**, **the mask itself** (the exact mask you were wearing, with its skin; the Phoenix uses a fire charge), or a **Custom Item** by its Minecraft id (`golden_apple`, `nether_star`, `minecraft:enchanted_golden_apple`...).
+- **Totem Sound** with its own volume.
+- **Pop Text**: what shows on screen, in the mask's colour (default `{mask} popped!`). It shows in the *Alerts* box, which you can move.
+- **Chat Line**: a line in your chat saying which mask popped, its cooldown and how long you're invincible.
+- **Tell Party** + **Party Message** (off by default): sends your text to party chat, e.g. `{mask} popped! ({cd}s cooldown)`.
+- **Ready Alert** / **Ready Sound** / **Ready Text**: tells you when a mask is ready again.
+
+In the texts, `{mask}` is the full name (Bonzo's Mask, Spirit Mask, Phoenix), `{short}` the short one, `{cd}` the cooldown in seconds and `{invuln}` the seconds of invincibility.
+
+**Timers** (two HUD elements, move and resize them with `/qv hud`):
+- **Mask Timers**: each mask's cooldown, green "Ready" when it's back. The one that popped last has a ▶. *Timer Look*: **List**, **Icons** (the mask's own item next to it), **Bars** (fills up as it recharges) or **Compact** (one line: `B 2:34  S ✔  P 41s`). By default it only shows masks on cooldown; *Always Show Timers* lists all three. *Only In Dungeons* is on.
+- **Invincibility Timer**: a big `BONZO 2.4s` countdown after a pop, as **Text** or **Text + Bar**, or Off.
+
+**Cooldowns**: the Spirit Mask is 30 s and the Phoenix 60 s. The Bonzo's Mask depends on your Dungeoneering level (180 s at the top, longer below), so qvsmod reads the "Cooldown: …s" line of the mask you were wearing. The numbers in the menu are only used when it can't. Invincibility is 3 s for both masks and 4 s for the Phoenix. *Test Pop* in the menu shows what a Bonzo pop looks like (without starting a cooldown or telling your party).
 
 ## Storm ledge warning (F7 / M7)
 

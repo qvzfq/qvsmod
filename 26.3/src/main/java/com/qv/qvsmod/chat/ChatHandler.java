@@ -79,6 +79,7 @@ public final class ChatHandler {
 
 	private static void sideEffects(String line) {
 		Timers.onChat(line);
+		com.qv.qvsmod.feature.MaskPops.onChat(line);
 		DungeonTracker.onChat(line);
 		PartyCommands.onChat(line);
 		rareDrop(line);

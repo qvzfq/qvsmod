@@ -18,7 +18,9 @@ public enum HudElementType {
 	LEDGE("ledge", "Storm Ledge Warning", true, 0.44f, 0.58f),
 	ALERTS("alerts", "Alerts (270/300, timers)", true, 0.30f, 0.22f, 1.25f),
 	STORM_TIMER("stormtimer", "Storm Tick Timer", true, 0.42f, 0.36f),
-	LEAP_CUE("leapcue", "Leap Cue", true, 0.30f, 0.30f, 1.25f);
+	LEAP_CUE("leapcue", "Leap Cue", true, 0.30f, 0.30f, 1.25f),
+	MASKS("masks", "Mask Timers", true, 0.005f, 0.42f),
+	MASK_INVULN("maskinvuln", "Invincibility Timer", true, 0.44f, 0.62f, 1.5f);
 
 	public final String id;
 	public final String displayName;
@@ -48,7 +50,7 @@ public enum HudElementType {
 
 	/** Text elements: background, shadow, colours and alignment can be changed. */
 	public boolean textStyle() {
-		return this != SPOTIFY && this != LEDGE && this != ALERTS && this != LEAP_CUE;
+		return this != SPOTIFY && this != LEDGE && this != ALERTS && this != LEAP_CUE && this != MASKS && this != MASK_INVULN;
 	}
 
 	/** Elements whose labels/values use the label/value colours (splits and score colour their own text). */

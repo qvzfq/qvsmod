@@ -448,6 +448,29 @@ public class ClickGui extends Screen {
 		}
 		dungeon.modules.add(new Module("Boss Sound Volumes", "Make F7/M7 boss sounds quieter or louder by type (withers, lightning, explosions...). 0% = silent, 100% = normal, 200% = twice as loud. Use the Test buttons to hear them. Click to open.")
 				.with(vols.toArray(new Setting[0])));
+		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
+				.toggle(() -> c.maskPops, v -> c.maskPops = v)
+				.with(new SCycle("On Pop", new String[]{"Totem Animation", "Text Only", "Totem + Text", "Nothing"}, () -> c.maskPopEffect, v -> c.maskPopEffect = v),
+						new SCycle("Animation Item", new String[]{"Totem", "The Mask Itself", "Custom Item"}, () -> c.maskPopItem, v -> c.maskPopItem = v),
+						new SText("Custom Item", 40, () -> c.maskPopItemId, v -> c.maskPopItemId = v),
+						new SToggle("Totem Sound", () -> c.maskPopSound, v -> c.maskPopSound = v),
+						new SSlider("Sound Volume", 0, 100, 5, () -> c.maskPopVolume, v -> c.maskPopVolume = (int) v, "%.0f%%"),
+						new SText("Pop Text", 60, () -> c.maskPopText, v -> c.maskPopText = v),
+						new SToggle("Chat Line", () -> c.maskPopChat, v -> c.maskPopChat = v),
+						new SToggle("Tell Party", () -> c.maskPopParty, v -> c.maskPopParty = v),
+						new SText("Party Message", 100, () -> c.maskPopPartyText, v -> c.maskPopPartyText = v),
+						new SToggle("Ready Alert", () -> c.maskReadyAlert, v -> c.maskReadyAlert = v),
+						new SToggle("Ready Sound", () -> c.maskReadySound, v -> c.maskReadySound = v),
+						new SText("Ready Text", 60, () -> c.maskReadyText, v -> c.maskReadyText = v),
+						new SCycle("Timer Look", new String[]{"List", "Icons", "Bars", "Compact"}, () -> c.maskTimerStyle, v -> c.maskTimerStyle = v),
+						new SCycle("Invincibility", new String[]{"Off", "Text", "Text + Bar"}, () -> c.maskInvulnStyle, v -> c.maskInvulnStyle = v),
+						new SToggle("Always Show Timers", () -> c.maskAlwaysShow, v -> c.maskAlwaysShow = v),
+						new SToggle("Only In Dungeons", () -> c.maskOnlyDungeons, v -> c.maskOnlyDungeons = v),
+						new SText("Bonzo Cooldown (s)", 4, () -> String.valueOf(c.maskBonzoCd), v -> c.maskBonzoCd = parseIntOr(v, c.maskBonzoCd)),
+						new SText("Spirit Cooldown (s)", 4, () -> String.valueOf(c.maskSpiritCd), v -> c.maskSpiritCd = parseIntOr(v, c.maskSpiritCd)),
+						new SText("Phoenix Cooldown (s)", 4, () -> String.valueOf(c.maskPhoenixCd), v -> c.maskPhoenixCd = parseIntOr(v, c.maskPhoenixCd)),
+						new SAction("Test Pop", () -> com.qv.qvsmod.feature.MaskPops.pop(com.qv.qvsmod.feature.MaskPops.Mask.BONZO, true)),
+						new SInfo("Bonzo's cooldown is read from the mask you wore (it depends on your Dungeoneering level); the number above is only used if it can't be read.")));
 		dungeon.modules.add(new Module("Hide Players", "Don't draw other players standing right next to you, and/or everyone for a moment after you leap. Only real players; Hypixel's player-shaped mobs still show. Visual only.")
 				.toggle(() -> c.hideNearPlayers || c.hideAfterLeap, v -> {
 					c.hideNearPlayers = v;

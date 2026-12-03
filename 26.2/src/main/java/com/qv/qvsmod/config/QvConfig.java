@@ -212,7 +212,26 @@ public class QvConfig {
 	public int menuOpacity = 224;         // 0-255 panel background alpha
 	public Map<String, float[]> menuColumns = new LinkedHashMap<>(); // column id -> {x, y} in menu pixels
 	public boolean debugMessages = false;
-	public boolean updateCheck = true;     // popup when a newer qvsmod is on GitHub
+	public boolean updateCheck = true;
+	// Mask pops (Bonzo / Spirit / Phoenix)
+	public boolean maskPops = true;
+	public int maskPopEffect = 0;          // 0 totem animation, 1 text only, 2 both, 3 nothing
+	public int maskPopItem = 0;            // 0 totem, 1 the mask itself, 2 custom item
+	public String maskPopItemId = "golden_apple";
+	public boolean maskPopSound = true;
+	public int maskPopVolume = 80;
+	public String maskPopText = "{mask} popped!";
+	public boolean maskPopChat = true;
+	public boolean maskPopParty = false;
+	public String maskPopPartyText = "{mask} popped! ({cd}s cooldown)";
+	public boolean maskReadyAlert = true;
+	public boolean maskReadySound = true;
+	public String maskReadyText = "{mask} is ready!";
+	public int maskTimerStyle = 0;         // 0 list, 1 icons, 2 bars, 3 compact
+	public int maskInvulnStyle = 2;        // 0 off, 1 text, 2 text + bar
+	public boolean maskAlwaysShow = false;
+	public boolean maskOnlyDungeons = true;
+	public int maskBonzoCd = 180, maskSpiritCd = 30, maskPhoenixCd = 60;     // popup when a newer qvsmod is on GitHub
 
 	// ---------- Custom font ----------
 	public boolean customFont = false;     // use the font picked here instead of the texture pack's / Minecraft's
