@@ -67,6 +67,7 @@ public class QvsMod implements ClientModInitializer {
 			QvConfig.autosave();
 		}
 		Keybinds.tick(mc);
+		com.qv.qvsmod.util.UpdateChecker.tick(mc);
 		Msg.tick();
 		PingTracker.tick(mc);
 		Timers.tick(mc);

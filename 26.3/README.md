@@ -68,6 +68,7 @@ Settings save on their own when you close the menu. You can change the menu key 
 - **Menu Scale**: the size of the whole menu
 - **Panel Opacity**: how see-through the columns are
 - **Reset Menu Layout**: puts the columns back in their default places
+- **Check For Updates** (on): when you start the game, qvsmod asks GitHub if there's a newer version. If there is, a small popup shows on the title screen (or once you're in a world, outside a dungeon run) with **Update**, which opens the qvsmod download page, and **No thanks**. It asks once per game launch.
 - **Debug Messages**: prints each dungeon split event in chat, so you can check that detection works
 
 ### GENERAL column
@@ -202,7 +203,7 @@ Run Splits settings (right-click **Run Splits**):
 
 Every one of these can be rewritten. Left-click it to open the editor, or right-click to turn it on or off.
 
-**Lag Lost** shows under Total like NoammAddons, with two decimals (`Lag Lost: +16.12s`). Server time counts Hypixel's ping packets the way NoammAddons does. Hypixel sends about 21–22 pings a second, more than the 20 ticks a server can run, and NoammAddons only counts pings that arrive as their own packet, never ones packed inside a packet bundle. qvsmod now skips bundled pings too. Before 1.19.2 every ping counted, which hid most of the lag (an F7 run NoammAddons put at 16 s of lag lost showed about 0 here). A safety limit stays on top (at most 20 ticks a second, up to 2 s of catch-up), so pings that arrive all at once after a network hiccup still count. With *DEV → Debug Messages* on, it shows the ping rate, how many came in bundles, and the server's ticks per second every 30 seconds, and records the raw ping data to `config/qvsmod/ticklog.csv`.
+**Lag Lost** shows under Total like NoammAddons, with two decimals (`Lag Lost: +16.12s`). Server time counts Hypixel's ping packets the way NoammAddons does. Hypixel sends about 21–22 pings a second, more than the 20 ticks a server can run, and NoammAddons only counts pings that arrive as their own packet, never ones packed inside a packet bundle. qvsmod now skips bundled pings too. Before 1.19.2 every ping counted, which hid most of the lag (an F7 run NoammAddons put at 16 s of lag lost showed about 0 here). A safety limit stays on top (at most 20 ticks a second, up to 10 s of catch-up), so pings that arrive all at once after a network hiccup still count. With *DEV → Debug Messages* on, it shows the ping rate, how many came in bundles, and the server's ticks per second every 30 seconds, and records the raw ping data to `config/qvsmod/ticklog.csv`.
 
 qvsmod reads chat straight from the server, so other mods that hide `[BOSS]` lines can't stop the Watcher Clear or Boss Entry splits. **Boss Entry** is the moment Hypixel swaps the Magical Map in hotbar slot 9 for the SkyBlock Menu (that's when you're really in the boss room). If that can't be seen, the floor boss's first line counts instead.
 

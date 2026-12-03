@@ -212,6 +212,7 @@ public class QvConfig {
 	public int menuOpacity = 224;         // 0-255 panel background alpha
 	public Map<String, float[]> menuColumns = new LinkedHashMap<>(); // column id -> {x, y} in menu pixels
 	public boolean debugMessages = false;
+	public boolean updateCheck = true;     // popup when a newer qvsmod is on GitHub
 
 	// ---------- Custom font ----------
 	public boolean customFont = false;     // use the font picked here instead of the texture pack's / Minecraft's

@@ -541,6 +541,8 @@ public class ClickGui extends Screen {
 			c.menuColumns.clear();
 			placeColumns();
 		}));
+		dev.modules.add(new Module("Check For Updates", "When you start the game, checks GitHub for a newer qvsmod. If there is one, a popup asks if you want to open the download page.")
+				.toggle(() -> c.updateCheck, v -> c.updateCheck = v));
 		dev.modules.add(new Module("Debug Messages", "Prints dungeon split events in chat, to check detection.")
 				.toggle(() -> c.debugMessages, v -> c.debugMessages = v));
 
