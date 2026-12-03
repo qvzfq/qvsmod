@@ -628,6 +628,11 @@ public final class DungeonTracker {
 		return MARKS.containsKey(Mark.BOSS_ENTRY) && !MARKS.containsKey(Mark.END);
 	}
 
+	/** True during the F7/M7 terminals (P3), until the core opens. */
+	public static boolean inTerminals() {
+		return MARKS.containsKey(Mark.TERMINALS) && !MARKS.containsKey(Mark.GOLDOR) && !MARKS.containsKey(Mark.END);
+	}
+
 	public static int sectionNow() {
 		if (!MARKS.containsKey(Mark.TERMINALS) || MARKS.containsKey(Mark.GOLDOR)) return 0;
 		if (!MARKS.containsKey(Mark.TERM1)) return 1;

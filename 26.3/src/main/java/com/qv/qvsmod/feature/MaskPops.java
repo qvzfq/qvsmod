@@ -344,6 +344,7 @@ public final class MaskPops {
 		QvConfig c = QvConfig.get();
 		if (c.maskInvulnStyle == 0 && !preview) return null;
 		if (!preview && !c.maskPops) return null;
+		if (!preview && c.maskInvulnHideTerms && com.qv.qvsmod.dungeon.DungeonTracker.inTerminals()) return null;
 		Mask m = invulnMask(preview);
 		if (m == null) return null;
 		Font f = Minecraft.getInstance().font;

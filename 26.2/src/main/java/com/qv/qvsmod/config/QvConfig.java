@@ -229,6 +229,7 @@ public class QvConfig {
 	public boolean maskReadySound = true;
 	public String maskReadyText = "{mask} is ready!";
 	public int maskTimerStyle = 0;         // 0 list, 1 icons, 2 bars, 3 compact
+	public boolean maskInvulnHideTerms = true; // hide the invincibility timer in the F7/M7 terminals (it doesn't stop Goldor's death tick)
 	public int maskInvulnStyle = 2;        // 0 off, 1 text, 2 text + bar
 	public boolean maskAlwaysShow = false;
 	public boolean maskOnlyDungeons = true;

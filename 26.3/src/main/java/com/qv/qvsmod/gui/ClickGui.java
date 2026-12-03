@@ -478,6 +478,7 @@ public class ClickGui extends Screen {
 						new SText("Ready Text", 60, () -> c.maskReadyText, v -> c.maskReadyText = v),
 						new SCycle("Timer Look", new String[]{"List", "Icons", "Bars", "Compact"}, () -> c.maskTimerStyle, v -> c.maskTimerStyle = v),
 						new SCycle("Invincibility", new String[]{"Off", "Text", "Text + Bar"}, () -> c.maskInvulnStyle, v -> c.maskInvulnStyle = v),
+						new SToggle("Hide Invincibility In Terminals", () -> c.maskInvulnHideTerms, v -> c.maskInvulnHideTerms = v),
 						new SToggle("Always Show Timers", () -> c.maskAlwaysShow, v -> c.maskAlwaysShow = v),
 						new SToggle("Only In Dungeons", () -> c.maskOnlyDungeons, v -> c.maskOnlyDungeons = v),
 						new SText("Bonzo Cooldown (s)", 4, () -> String.valueOf(c.maskBonzoCd), v -> c.maskBonzoCd = parseIntOr(v, c.maskBonzoCd)),
