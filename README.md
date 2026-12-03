@@ -8,8 +8,8 @@ Pick the jar for your Minecraft version, put it in your `mods` folder together w
 
 | Minecraft | Download |
 |---|---|
-| **26.2** | [qvsmod-1.26.3-mc26.2.jar](https://github.com/qvzfq/qvsmod/raw/main/downloads/qvsmod-1.26.3-mc26.2.jar) |
-| **26.3** | [qvsmod-1.26.3-mc26.3.jar](https://github.com/qvzfq/qvsmod/raw/main/downloads/qvsmod-1.26.3-mc26.3.jar) |
+| **26.2** | [qvsmod-1.0.0-mc26.2.jar](https://github.com/qvzfq/qvsmod/raw/main/downloads/qvsmod-1.0.0-mc26.2.jar) |
+| **26.3** | [qvsmod-1.0.0-mc26.3.jar](https://github.com/qvzfq/qvsmod/raw/main/downloads/qvsmod-1.0.0-mc26.3.jar) |
 
 ## Versions
 
@@ -18,7 +18,7 @@ Pick the jar for your Minecraft version, put it in your `mods` folder together w
 | [`26.2/`](26.2) | 26.2 | 0.19.3+ | 0.161.0+26.2 |
 | [`26.3/`](26.3) | 26.3 | 0.20.1+ | 0.166.2+26.3 |
 
-Both folders are the same mod (version 1.26.3). The 26.3 one has the changes Minecraft 26.3 needs (new key and mouse numbers after the move from GLFW to SDL, and two changed game methods). Keybinds saved with the 26.2 version are converted the first time the 26.3 version starts.
+Both folders are the same mod (version 1.0.0, the first public release). The 26.3 one has the changes Minecraft 26.3 needs (new key and mouse numbers after the move from GLFW to SDL, and two changed game methods). Keybinds saved with the 26.2 version are converted the first time the 26.3 version starts.
 
 Java 25 is needed to run and to build it. The only other mod you need is **Fabric API**.
 
