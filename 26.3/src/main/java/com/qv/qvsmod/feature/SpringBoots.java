@@ -27,8 +27,13 @@ public final class SpringBoots {
 
 	private static Step step = Step.IDLE;
 	private static long at = 0, startAt = 0;
-	private static int clicks = 0, sinceClick = 0, page2 = 0;
+	private static int clicks = 0, page2 = 0, lastSlot = -1;
+	private static long lastClickAt = 0;
+	private static String lastName = "";
+	private static boolean pageClick = false;
 	private static Screen menu = null;
+
+	private static final int MAX_CLICKS = 3;
 
 	public static final String[] METHODS = {"/stats Menu", "Wardrobe Slot", "Command + Click"};
 
@@ -83,7 +88,7 @@ public final class SpringBoots {
 		Minecraft mc = Minecraft.getInstance();
 		QvConfig c = QvConfig.get();
 		long now = System.currentTimeMillis();
-		if (mc.player == null || now - startAt > 6000) {
+		if (mc.player == null || now - startAt > 10000) {
 			stop("gave up");
 			return;
 		}
@@ -111,7 +116,8 @@ public final class SpringBoots {
 					menu = screen;
 					step = Step.CLICK;
 					clicks = 0;
-					sinceClick = 99;
+					lastSlot = -1;
+					pageClick = false;
 				} else if (now > at) {
 					stop("the menu didn't open");
 				}
@@ -131,11 +137,29 @@ public final class SpringBoots {
 					stop("done, Spring Boots on");
 					return;
 				}
-				if (++sinceClick < 4) return; // Hypixel can ignore a click that comes too soon: try again after 4 ticks
-				if (clicks >= 5) {
-					stop("clicked 5 times, it didn't work");
+				var shown = ((AbstractContainerScreen<?>) menu).getMenu().slots;
+				if (clicks > 0 && lastSlot >= 0) {
+					// Did the last click do something? The item we clicked has changed (the Spring Boots moved
+					// to your armor, the wardrobe set says Equipped, the page turned...). Then never click it again:
+					// when you lag the menu updates late, and another click would take the boots back off.
+					String nowName = lastSlot < shown.size() ? name(shown.get(lastSlot).getItem()) : "";
+					if (!nowName.equals(lastName)) {
+						if (pageClick) {
+							pageClick = false; // page 2 is open: now click the set
+							lastSlot = -1;
+						} else {
+							stop("done, the menu changed after the click");
+							return;
+						}
+					} else if (now - lastClickAt < Math.round(c.springRetry * 1000)) {
+						return; // still waiting for Hypixel to answer
+					}
+				}
+				if (clicks >= MAX_CLICKS) {
+					stop("clicked " + MAX_CLICKS + " times and nothing changed");
 					return;
 				}
+				int page2Before = page2;
 				int slot = target((AbstractContainerScreen<?>) menu);
 				if (slot == -2) { // nothing to do (already equipped)
 					stop("that set is already on");
@@ -148,8 +172,11 @@ public final class SpringBoots {
 				var m = mc.player.containerMenu;
 				mc.gameMode.handleContainerInput(m.containerId, slot, 0, ContainerInput.PICKUP, mc.player);
 				clicks++;
-				sinceClick = 0;
-				debug("clicked slot " + slot);
+				lastSlot = slot;
+				lastName = slot < shown.size() ? name(shown.get(slot).getItem()) : "";
+				lastClickAt = now;
+				pageClick = page2 != page2Before;
+				debug("clicked slot " + slot + " (" + lastName + ")");
 				if (c.springMethod == 2 && (c.springItem == null || c.springItem.isBlank())) stop(null);
 			}
 			default -> {

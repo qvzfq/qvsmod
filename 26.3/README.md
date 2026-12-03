@@ -352,7 +352,7 @@ In the texts, `{mask}` is the full name (Bonzo's Mask, Spirit Mask, Phoenix), `{
 - **Wardrobe Slot**: runs `/wardrobe` and clicks the armor set number you pick (1–18; 10–18 go to page 2 first). Not clicked if that set is already on, since clicking it again would take it off.
 - **Command + Click**: runs your own **Command** (a loadout, anything) and clicks the item whose name contains **Click Item** in the menu it opens. Leave *Click Item* empty to only run the command.
 
-Then it closes the menu (*Close Menu After*). If Hypixel ignores a click it clicks again (up to 5 times), and it gives up after 6 seconds. *Delay* waits a moment after the boss starts (default 0). *Test Now* tries it right away so you can check your setup. With *Debug Messages* on it says what it did.
+Then it closes the menu (*Close Menu After*). It clicks once, then waits for the menu to change (the boots moving onto you, the set saying Equipped), so lag can't make it click the boots back off. Only if nothing changes for *Retry After* (2 s by default, raise it if you lag a lot) does it click again (up to 3 times), and it gives up after 10 seconds. *Delay* waits a moment after the boss starts (default 0). *Test Now* tries it right away so you can check your setup. With *Debug Messages* on it says what it did.
 
 ## Storm ledge warning (F7 / M7)
 

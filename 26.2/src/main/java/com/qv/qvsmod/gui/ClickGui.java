@@ -460,6 +460,7 @@ public class ClickGui extends Screen {
 						new SText("Click Item", 60, () -> c.springItem, v -> c.springItem = v),
 						new SToggle("Close Menu After", () -> c.springClose, v -> c.springClose = v),
 						new SSlider("Delay", 0, 2, 0.1, () -> c.springDelay, v -> c.springDelay = v, "%.1fs"),
+						new SSlider("Retry After", 0.5, 5, 0.1, () -> c.springRetry, v -> c.springRetry = v, "%.1fs"),
 						new SAction("Test Now", com.qv.qvsmod.feature.SpringBoots::test)));
 		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
 				.toggle(() -> c.maskPops, v -> c.maskPops = v)

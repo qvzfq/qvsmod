@@ -243,6 +243,7 @@ public class QvConfig {
 	public String springCommand = "";      // e.g. a loadout command
 	public String springItem = "";         // item name to click in the menu that command opens
 	public boolean springClose = true;
+	public double springRetry = 2.0;     // seconds to wait for the menu to change before clicking again
 	public double springDelay = 0.0;     // popup when a newer qvsmod is on GitHub
 
 	// ---------- Custom font ----------
