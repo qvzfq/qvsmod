@@ -4,12 +4,16 @@ A client-side quality-of-life mod for **Hypixel SkyBlock** (Fabric): HUD, chat t
 
 ## Download
 
-Pick the jar for your Minecraft version, put it in your `mods` folder together with **Fabric API**, and open the menu in game with `/qv` (or Right Ctrl). Needs Java 25 and Fabric Loader.
+**[Download the latest release](https://github.com/qvzfq/qvsmod/releases/latest)** and pick the jar for your Minecraft version:
 
-| Minecraft | Download |
+| Minecraft | File |
 |---|---|
-| **26.2** | [qvsmod-1.0.0-mc26.2.jar](https://github.com/qvzfq/qvsmod/raw/main/downloads/qvsmod-1.0.0-mc26.2.jar) |
-| **26.3** | [qvsmod-1.0.0-mc26.3.jar](https://github.com/qvzfq/qvsmod/raw/main/downloads/qvsmod-1.0.0-mc26.3.jar) |
+| **26.2** | `qvsmod-<version>-mc26.2.jar` |
+| **26.3** | `qvsmod-<version>-mc26.3.jar` |
+
+Put it in your `mods` folder together with **Fabric API**, and open the menu in game with `/qv` (or Right Ctrl). Needs Java 25 and Fabric Loader.
+
+Want to build it yourself instead? Open a terminal in the `26.2/` or `26.3/` folder and run `gradlew build` (`./gradlew build` on Linux/macOS); the jar ends up in `build/libs/`.
 
 ## Versions
 
@@ -20,20 +24,7 @@ Pick the jar for your Minecraft version, put it in your `mods` folder together w
 
 Both folders are the same mod (version 1.0.0, the first public release). The 26.3 one has the changes Minecraft 26.3 needs (new key and mouse numbers after the move from GLFW to SDL, and two changed game methods). Keybinds saved with the 26.2 version are converted the first time the 26.3 version starts.
 
-Java 25 is needed to run and to build it. The only other mod you need is **Fabric API**.
-
 The full feature list and every setting is in each folder's README: [26.2/README.md](26.2/README.md), [26.3/README.md](26.3/README.md).
-
-## Building
-
-Open a terminal in the folder for your Minecraft version and run:
-
-```
-gradlew build        (Windows)
-./gradlew build      (Linux / macOS)
-```
-
-The jar ends up in `build/libs/`. Put it in your `mods` folder with Fabric API.
 
 ## Works with or without other mods
 
