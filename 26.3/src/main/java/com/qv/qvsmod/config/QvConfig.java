@@ -220,6 +220,7 @@ public class QvConfig {
 	public int maskPopItem = 0;            // 0 totem, 1 the mask itself, 2 custom item
 	public String maskPopItemId = "golden_apple";
 	public boolean maskPopSound = true;
+	public int maskPopSoundId = 11;       // Announcer.SOUND_NAMES: 11 = Totem
 	public int maskPopVolume = 80;
 	public String maskPopText = "{mask} popped!";
 	public boolean maskPopChat = true;

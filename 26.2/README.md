@@ -329,7 +329,7 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 
 - **On Pop**: the vanilla **totem animation**, just **your text** on screen, both, or nothing.
 - **Animation Item**: what the animation shows: a **Totem**, **the mask itself** (the exact mask you were wearing, with its skin; the Phoenix uses a fire charge), or a **Custom Item** by its Minecraft id (`golden_apple`, `nether_star`, `minecraft:enchanted_golden_apple`...).
-- **Totem Sound** with its own volume.
+- **Pop Sound**: the totem sound by default, or pick another one (Pling, Level Up, Bell, Anvil, Wither Spawn...), with its own volume and a *Test Sound* button.
 - **Pop Text**: what shows on screen, in the mask's colour (default `{mask} popped!`). It shows in the *Alerts* box, which you can move.
 - **Chat Line**: a line in your chat saying which mask popped, its cooldown and how long you're invincible.
 - **Tell Party** + **Party Message** (off by default): sends your text to party chat, e.g. `{mask} popped! ({cd}s cooldown)`.
