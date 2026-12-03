@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "qvsmod",
+  "version": "${version}",
+  "name": "qvsmod",
+  "description": "Quality-of-life mod for Hypixel SkyBlock: HUD, chat tools, party commands, timers, command keybinds and a click-to-configure menu.",
+  "authors": ["qv"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.qv.qvsmod.QvsMod"]
+  },
+  "mixins": [
+    {
+      "config": "qvsmod.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

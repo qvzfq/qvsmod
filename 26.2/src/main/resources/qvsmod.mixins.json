@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.qv.qvsmod.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ClientPacketListenerMixin",
+    "ClientCommonPacketListenerMixin",
+    "BossHealthOverlayMixin",
+    "LerpingBossEventMixin",
+    "ClientLevelMixin",
+    "PackRepositoryMixin",
+    "MouseInputMixin",
+    "KeyboardInputMixin",
+    "ChatComponentMixin",
+    "EntityRenderDispatcherMixin",
+    "SoundEngineMixin",
+    "ChannelMixin",
+    "MouseHandlerAccessor",
+    "BossHealthOverlayAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

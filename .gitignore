@@ -1,0 +1,18 @@
+# Gradle and IDE output
+.gradle/
+build/
+out/
+run/
+.idea/
+.vscode/
+*.iml
+
+# Built jars and logs (the Gradle wrapper jar is the one jar that belongs in the repo)
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+*.log
+buildlog.txt
+
+# Never upload your Minecraft config: it has your API keys
+/config/
+qvsmod_keys.json
