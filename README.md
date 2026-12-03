@@ -2,6 +2,15 @@
 
 A client-side quality-of-life mod for **Hypixel SkyBlock** (Fabric): HUD, chat tools, party commands, dungeon run splits and score, a Floor 7 leap helper, command keybinds, a custom font option and song controls, all set up from a click-to-configure menu (`/qv`).
 
+## Download
+
+Pick the jar for your Minecraft version, put it in your `mods` folder together with **Fabric API**, and open the menu in game with `/qv` (or Right Ctrl). Needs Java 25 and Fabric Loader.
+
+| Minecraft | Download |
+|---|---|
+| **26.2** | [qvsmod-1.26.3-mc26.2.jar](https://github.com/qvzfq/qvsmod/raw/main/downloads/qvsmod-1.26.3-mc26.2.jar) |
+| **26.3** | [qvsmod-1.26.3-mc26.3.jar](https://github.com/qvzfq/qvsmod/raw/main/downloads/qvsmod-1.26.3-mc26.3.jar) |
+
 ## Versions
 
 | Folder | Minecraft | Fabric Loader | Fabric API |

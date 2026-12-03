@@ -10,6 +10,7 @@ run/
 # Built jars and logs (the Gradle wrapper jar is the one jar that belongs in the repo)
 *.jar
 !**/gradle/wrapper/gradle-wrapper.jar
+!downloads/*.jar
 *.log
 buildlog.txt
 
