@@ -234,6 +234,7 @@ public class QvConfig {
 	public int maskInvulnStyle = 2;        // 0 off, 1 text, 2 text + bar
 	public boolean maskAlwaysShow = false;
 	public boolean maskOnlyDungeons = true;
+	public String[] maskIcons = {"", "", ""}; // the look (head texture) of your own Bonzo / Spirit Mask / Phoenix, seen in your inventory or menus
 	public int maskBonzoCd = 180, maskSpiritCd = 30, maskPhoenixCd = 60;
 	// Spring Boots at the F7/M7 boss start
 	public boolean springSwap = false;

@@ -339,6 +339,7 @@ In the texts, `{mask}` is the full name (Bonzo's Mask, Spirit Mask, Phoenix), `{
 
 **Timers** (two HUD elements, move and resize them with `/qv hud`):
 - **Mask Timers**: each mask's cooldown, green "Ready" when it's back. The one that popped last has a ▶. *Timer Look*: **List**, **Icons** (the mask's own item next to it), **Bars** (fills up as it recharges) or **Compact** (one line: `B 2:34  S ✔  P 41s`). By default it only shows masks on cooldown; *Always Show Timers* lists all three. *Only In Dungeons* is on.
+- **Icons**: the timers use the look of *your* Bonzo's Mask, Spirit Mask and Phoenix. qvsmod picks them up when they're in your inventory or in a menu you open (wardrobe, loadouts, pets menu) and remembers them. Until then it shows a plain stand-in.
 - **Invincibility Timer**: a big `BONZO 2.4s` countdown after a pop, as **Text** or **Text + Bar**, or Off. It's hidden during the F7/M7 terminals by default (*Hide Invincibility In Terminals*), because invincibility doesn't stop Goldor's death tick there; only the mask's save does.
 
 **Cooldowns**: the Spirit Mask is 30 s and the Phoenix 60 s. The Bonzo's Mask depends on your Dungeoneering level (180 s at the top, longer below), so qvsmod reads the "Cooldown: …s" line of the mask you were wearing. The numbers in the menu are only used when it can't. Invincibility is 3 s for both masks and 4 s for the Phoenix. *Test Pop* in the menu shows what a Bonzo pop looks like (without starting a cooldown or telling your party).

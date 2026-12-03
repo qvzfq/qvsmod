@@ -145,6 +145,7 @@ public final class MaskPops {
 		if (c.maskPopItem == 1) { // the mask itself
 			if (m != Mask.PHOENIX && isMask(head, m)) return head.copy();
 			ItemStack seen = icon[m.ordinal()];
+			if (seen == null || seen.isEmpty()) seen = savedIcon(m);
 			if (seen != null && !seen.isEmpty()) return seen.copy();
 			if (m == Mask.PHOENIX) return new ItemStack(Items.FIRE_CHARGE);
 		}
@@ -191,6 +192,10 @@ public final class MaskPops {
 	/** Every client tick: "ready" alerts. */
 	public static void tick() {
 		QvConfig c = QvConfig.get();
+		if (++scanTick >= 10) {
+			scanTick = 0;
+			scanIcons();
+		}
 		for (Mask m : Mask.values()) {
 			int i = m.ordinal();
 			if (popAt[i] == 0 || readySaid[i] || left(i) > 0) continue;
@@ -237,9 +242,76 @@ public final class MaskPops {
 		return ms <= Math.min(10_000, total / 4) ? 0xFFFF55 : 0xFF6655;
 	}
 
+	// ---- icons: your own Bonzo's Mask / Spirit Mask / Phoenix pet, as they look in your inventory,
+	// wardrobe, loadouts or pets menu. Remembered (head texture only) so they show right after a restart.
+
+	private static int scanTick = 0;
+
+	static boolean isIconItem(ItemStack s, Mask m) {
+		if (s == null || s.isEmpty() || !s.is(Items.PLAYER_HEAD)) return false;
+		String n = ChatFormatting.stripFormatting(s.getHoverName().getString());
+		if (n == null) return false;
+		return switch (m) {
+			case BONZO -> n.contains("Bonzo's Mask");
+			case SPIRIT -> n.contains("Spirit Mask");
+			case PHOENIX -> n.startsWith("[Lvl ") && n.contains("] Phoenix");
+		};
+	}
+
+	/** Every half second: look for the three items in your inventory and whatever menu is open. */
+	private static void scanIcons() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc == null || mc.player == null || mc.player.containerMenu == null) return;
+		boolean changed = false;
+		for (var slot : mc.player.containerMenu.slots) {
+			ItemStack s = slot.getItem();
+			if (s.isEmpty() || !s.is(Items.PLAYER_HEAD)) continue;
+			for (Mask m : Mask.values()) if (isIconItem(s, m)) changed |= remember(m, s);
+		}
+		if (changed) QvConfig.save();
+	}
+
+	private static boolean remember(Mask m, ItemStack s) {
+		try {
+			var prof = s.get(DataComponents.PROFILE);
+			if (prof == null) return false;
+			var json = net.minecraft.world.item.component.ResolvableProfile.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, prof).result();
+			if (json.isEmpty()) return false;
+			String str = json.get().toString();
+			QvConfig c = QvConfig.get();
+			if (c.maskIcons == null || c.maskIcons.length < 3) c.maskIcons = new String[]{"", "", ""};
+			icon[m.ordinal()] = s.copyWithCount(1);
+			if (str.equals(c.maskIcons[m.ordinal()])) return false;
+			c.maskIcons[m.ordinal()] = str;
+			return true;
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	/** The remembered look, or null. */
+	private static ItemStack savedIcon(Mask m) {
+		try {
+			QvConfig c = QvConfig.get();
+			if (c.maskIcons == null || c.maskIcons.length < 3) return null;
+			String str = c.maskIcons[m.ordinal()];
+			if (str == null || str.isBlank()) return null;
+			var prof = net.minecraft.world.item.component.ResolvableProfile.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(str)).result();
+			if (prof.isEmpty()) return null;
+			ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+			head.set(DataComponents.PROFILE, prof.get());
+			icon[m.ordinal()] = head;
+			return head;
+		} catch (Throwable t) {
+			return null;
+		}
+	}
+
 	private static ItemStack iconOf(Mask m) {
 		ItemStack s = icon[m.ordinal()];
 		if (s != null && !s.isEmpty()) return s;
+		s = savedIcon(m);
+		if (s != null) return s;
 		return switch (m) {
 			case BONZO -> new ItemStack(Items.PLAYER_HEAD);
 			case SPIRIT -> new ItemStack(Items.WITHER_SKELETON_SKULL);
