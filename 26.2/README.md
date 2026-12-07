@@ -337,6 +337,7 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 *DUNGEON → Storm Pads (F7/M7)*. The mod knows where the pads and crushers are (the boss room is the same in every run), so there's nothing to set up. If a pad is ever detected wrong, stand on it and type `/qv spot save PURPLE` (or YELLOW, GREEN, RED) to override it.
 
 - Storm has four pads: purple, yellow, green and red (red doesn't crush). Storm has to be under a crusher (purple, yellow or green) while a player stands on that pad.
+- The pads are 7x7 coloured glass squares in the corners (purple x 111–118 z 91–98, yellow x 29–36 z 91–98, green x 29–36 z 9–16, red x 111–118 z 9–16). The crushers are about 8x9 blocks over the middle floor (purple x 96–104 z 61–71, yellow x 42–51 z 60–70, green x 42–51 z 38–45). Only Storm's x/z count, not how high he's flying.
 - When Storm gets crushed the first time, it checks which pad he was crushed at.
 - **Purple failed** (his 1st crush was at **yellow**): no Storm leap for the Archer or Mage, because you run to green for the 2nd crush. A title says *PURPLE FAILED: CRUSH GREEN*, and *Tell Party* can send a party message so the Tank knows Storm still needs a 2nd crush.
 - **Already at yellow**: if you're standing on the yellow pad, the Storm leaps don't happen (Archer's Storm Low, Mage's Storm Leap 2).

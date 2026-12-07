@@ -1295,14 +1295,17 @@ public final class LeapHelper {
 	// names (/qv spot save PURPLE ...) replace the built-in pad positions.
 
 	static final String[] PADS = {"PURPLE", "YELLOW", "GREEN", "RED"};
-	private static final double[][] PAD_AT = {{113.1, 170, 93.5}, {33.9, 170, 93.5}, {33.5, 170, 12.9}, {113.5, 170, 12.9}};
-	/** Where Storm is when a crusher gets him (the middle of the floor under each crusher). */
-	private static final double[][] CRUSHER_AT = {{100.5, 175, 65.0}, {47.0, 175, 65.0}, {47.0, 175, 41.0}, {100.5, 175, 41.0}};
-	private static final double PAD_RADIUS = 5.5;
+	// {minX, maxX, minZ, maxZ}. Pads: the 7x7 coloured glass squares (y 170). Crushers: the floor under the
+	// glass/diorite that drops (y 169). Purple, yellow and green measured in a run; red is the mirror image.
+	private static final double[][] PAD_BOX = {{111, 118, 91, 98}, {29, 36, 91, 98}, {29, 36, 9, 16}, {111, 118, 9, 16}};
+	private static final double[][] CRUSHER_BOX = {{96.5, 103.5, 61.5, 70.5}, {42.5, 51, 60.5, 70}, {42, 50.5, 38, 45}, {96.5, 105, 38, 45}};
 
-	private static double[] padCenter(int i) {
-		QvConfig.Spot s = QvConfig.get().leapSpots.get(PADS[i]);
-		return s != null ? new double[]{s.x, s.y, s.z} : PAD_AT[i];
+	private static boolean inBox(double[] pos, double[] b, double margin) {
+		return pos[0] >= b[0] - margin && pos[0] <= b[1] + margin && pos[2] >= b[2] - margin && pos[2] <= b[3] + margin;
+	}
+
+	private static double[] boxCenter(double[] b) {
+		return new double[]{(b[0] + b[1]) / 2, 0, (b[2] + b[3]) / 2};
 	}
 
 	private static double flat(double[] a, double[] b) {
@@ -1310,13 +1313,14 @@ public final class LeapHelper {
 		return Math.sqrt(dx * dx + dz * dz);
 	}
 
-	/** Which crusher Storm is under (the closest, within 15 blocks), or null. */
+	/** Which crusher Storm is under (inside its area, or the closest within 10 blocks; his height doesn't matter), or null. */
 	static String crusherNear(double[] pos) {
 		if (pos == null) return null;
+		for (int i = 0; i < PADS.length; i++) if (inBox(pos, CRUSHER_BOX[i], 1.5)) return PADS[i];
 		String best = null;
-		double bestD = 15;
+		double bestD = 10;
 		for (int i = 0; i < PADS.length; i++) {
-			double dd = flat(pos, CRUSHER_AT[i]);
+			double dd = flat(pos, boxCenter(CRUSHER_BOX[i]));
 			if (dd < bestD) {
 				best = PADS[i];
 				bestD = dd;
@@ -1325,12 +1329,12 @@ public final class LeapHelper {
 		return best;
 	}
 
-	/** Which pad this position is on or right next to, or null. */
+	/** Which pad this position is on (or within a block of), or null. A saved spot with the pad's name replaces the built-in square. */
 	static String padOf(double[] pos) {
-		if (pos == null) return null;
+		if (pos == null || pos[1] < 165 || pos[1] > 176) return null;
 		for (int i = 0; i < PADS.length; i++) {
-			double[] c = padCenter(i);
-			if (flat(pos, c) <= PAD_RADIUS && Math.abs(pos[1] - c[1]) <= 4) return PADS[i];
+			QvConfig.Spot sp = QvConfig.get().leapSpots.get(PADS[i]);
+			if (sp != null ? LeapSpots.dist(pos, sp) <= sp.r + 1 : inBox(pos, PAD_BOX[i], 1.0)) return PADS[i];
 		}
 		return null;
 	}
@@ -1345,7 +1349,7 @@ public final class LeapHelper {
 			if (!(e instanceof net.minecraft.world.entity.boss.wither.WitherBoss)) continue;
 			double[] p = {e.getX(), e.getY(), e.getZ()};
 			double d = Double.MAX_VALUE;
-			for (double[] cr : CRUSHER_AT) d = Math.min(d, flat(p, cr));
+			for (double[] cr : CRUSHER_BOX) d = Math.min(d, flat(p, boxCenter(cr)));
 			if (d < bestD) {
 				best = p;
 				bestD = d;
