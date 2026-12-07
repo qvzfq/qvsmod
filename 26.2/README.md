@@ -347,8 +347,6 @@ Part of the Leap Helper, not a feature of its own: it stops the Storm leaps from
 
 *DUNGEON → Mask Pops* (on). When your **Bonzo's Mask**, **Spirit Mask** or **Phoenix** pet saves you from dying (their chat lines: "Your Bonzo's Mask saved your life!", "Second Wind Activated! Your Spirit Mask saved your life!", "Your Phoenix Pet saved you from certain death!"):
 
-Changing servers (another lobby, island or dungeon) resets the timers, Phoenix included, because the game resets the cooldowns too.
-
 - **On Pop**: the vanilla **totem animation**, just **your text** on screen, both, or nothing.
 - **Animation Item**: what the animation shows: a **Totem**, **the mask itself** (the exact mask you were wearing, with its skin; the Phoenix uses a fire charge), or a **Custom Item** by its Minecraft id (`golden_apple`, `nether_star`, `minecraft:enchanted_golden_apple`...).
 - **Pop Sound**: the totem sound by default, or pick another one (Pling, Level Up, Bell, Anvil, Wither Spawn...), with its own volume and a *Test Sound* button.
@@ -365,6 +363,8 @@ In the texts, `{mask}` is the full name (Bonzo's Mask, Spirit Mask, Phoenix), `{
 - **Invincibility Timer**: a big `BONZO 2.4s` countdown after a pop, as **Text** or **Text + Bar**, or Off. It's hidden during the F7/M7 terminals by default (*Hide Invincibility In Terminals*), because invincibility doesn't stop Goldor's death tick there; only the mask's save does.
 
 **Cooldowns**: the Spirit Mask is 30 s and the Phoenix 60 s. The Bonzo's Mask depends on your Dungeoneering level (180 s at the top, longer below), so qvsmod reads the "Cooldown: …s" line of the mask you were wearing. The numbers in the menu are only used when it can't. Invincibility is 3 s for both masks and 4 s for the Phoenix. *Test Pop* in the menu shows what a Bonzo pop looks like (without starting a cooldown or telling your party).
+
+Changing servers (another lobby, island or dungeon) resets the timers, Phoenix included, because the game resets the cooldowns too.
 
 ## Spring Boots swap (F7 / M7)
 
