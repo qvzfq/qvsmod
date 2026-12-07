@@ -480,13 +480,6 @@ public class ClickGui extends Screen {
 						new SSlider("Volume", 0, 100, 5, () -> c.bloodVolume, v -> c.bloodVolume = (int) v, "%.0f%%"),
 						new SSlider("Fast/Slow Margin", 0.5, 10, 0.5, () -> c.bloodFastMargin, v -> c.bloodFastMargin = v, "%.1fs"),
 						new SAction("Test", com.qv.qvsmod.feature.BloodCamp::test)));
-		dungeon.modules.add(new Module("Storm Pads (F7/M7)", "Knows where the pads (purple, yellow, green, red) and crushers are, and checks which crusher got Storm the first time. If his 1st crush happens at YELLOW (the purple crush failed), there's no Storm leap for the Archer and Mage (you run to green for the 2nd crush) and you get a title (and a party message if you want, so the Tank knows Storm still needs a 2nd crush). If you're already at the yellow pad, Storm leaps don't happen. Smart Yellow Leap (Archer, Storm Low): leaps to the Mage if he's at yellow, else to the Tank if he's at yellow, else no leap.")
-				.with(new SToggle("Smart Yellow Leap", () -> c.stormSmartLeap, v -> c.stormSmartLeap = v),
-						new SSlider("Wait For Mage", 0, 3, 0.1, () -> c.stormWaitMage, v -> c.stormWaitMage = v, "%.1fs"),
-						new SToggle("Purple Failed Title", () -> c.stormPadAlert, v -> c.stormPadAlert = v),
-						new SText("Title Text", 40, () -> c.stormPadText, v -> c.stormPadText = v),
-						new SToggle("Tell Party", () -> c.stormPadParty, v -> c.stormPadParty = v),
-						new SText("Party Message", 100, () -> c.stormPadPartyText, v -> c.stormPadPartyText = v)));
 		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
 				.toggle(() -> c.maskPops, v -> c.maskPops = v)
 				.with(new SCycle("On Pop", new String[]{"Totem Animation", "Text Only", "Totem + Text", "Nothing"}, () -> c.maskPopEffect, v -> c.maskPopEffect = v),
@@ -774,7 +767,19 @@ public class ClickGui extends Screen {
 				tip("Section 2 -> 3 and section 3 -> 4 leaps wait for \"The gate has been destroyed!\", so nobody has to go back to blow up the gate. Section 1 -> 2 doesn't wait.",
 						new SToggle("Wait For The Gate", () -> c.leapWaitGate, v -> c.leapWaitGate = v)),
 				tip("Your action bar shows which saved spot you're standing in, and your coordinates. Turn it on while you save your spots (/qv spot scan does the same).",
-						new SToggle("Spot Scanner", () -> c.spotScanner, v -> c.spotScanner = v))));
+						new SToggle("Spot Scanner", () -> c.spotScanner, v -> c.spotScanner = v)),
+				tip("Storm (F7/M7), Archer's Storm Low leap: to the Mage if he's at the yellow pad, else to the Tank if he's there, else no leap. Off = always your Storm Low target.",
+						new SToggle("Storm: Smart Yellow Leap", () -> c.stormSmartLeap, v -> c.stormSmartLeap = v)),
+				tip("Storm: how long to wait for the Mage to reach the yellow pad before checking for the Tank.",
+						new SSlider("Storm: Wait For Mage", 0, 3, 0.1, () -> c.stormWaitMage, v -> c.stormWaitMage = v, "%.1fs")),
+				tip("Storm: if his 1st crush was at YELLOW (the purple crush failed), the Storm leaps are skipped so you can go to green. This shows a title when that happens.",
+						new SToggle("Storm: Purple Failed Title", () -> c.stormPadAlert, v -> c.stormPadAlert = v)),
+				tip("The title's text.",
+						new SText("Storm: Title Text", 40, () -> c.stormPadText, v -> c.stormPadText = v)),
+				tip("Also tell your party when the purple crush failed (so the Tank knows Storm still needs a 2nd crush).",
+						new SToggle("Storm: Tell Party", () -> c.stormPadParty, v -> c.stormPadParty = v)),
+				tip("The party message.",
+						new SText("Storm: Party Message", 100, () -> c.stormPadPartyText, v -> c.stormPadPartyText = v))));
 		col.modules.add(closeRow(col.id));
 		openPanel(col);
 	}

@@ -332,9 +332,9 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 - **Fast or slow Watcher**: it remembers how long the Watcher took on your last 20 runs of each floor. After 3 runs it tells you if this one was fast, normal or slow (*Fast/Slow Margin*, default 2 s).
 - In texts, `{time}` is how long the Watcher took and `{speed}` is fast / normal / slow. *Test* shows the blood done alert. Move the countdown with `/qv hud blood camp`.
 
-## Storm pads (F7 / M7)
+## Storm crush check (Leap Helper, F7 / M7)
 
-*DUNGEON → Storm Pads (F7/M7)*. The mod knows where the pads and crushers are (the boss room is the same in every run), so there's nothing to set up. If a pad is ever detected wrong, stand on it and type `/qv spot save PURPLE` (or YELLOW, GREEN, RED) to override it.
+Part of the Leap Helper, not a feature of its own: it stops the Storm leaps from going wrong. The mod knows where the pads and crushers are (the boss room is the same in every run), so there's nothing to set up. Its options are in *Leap Settings > → Skip & Wait* (the ones starting with *Storm:*). If a pad is ever detected wrong, stand on it and type `/qv spot save PURPLE` (or YELLOW, GREEN, RED) to override it.
 
 - Storm has four pads: purple, yellow, green and red (red doesn't crush). Storm has to be under a crusher (purple, yellow or green) while a player stands on that pad.
 - The pads are 7x7 coloured glass squares in the corners (purple x 111–118 z 91–98, yellow x 29–36 z 91–98, green x 29–36 z 9–16, red x 111–118 z 9–16). The crushers are about 8x9 blocks over the middle floor (purple x 96–104 z 61–71, yellow x 42–51 z 60–70, green x 42–51 z 38–45). Only Storm's x/z count, not how high he's flying.
