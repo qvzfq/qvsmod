@@ -17,7 +17,8 @@
     "SoundEngineMixin",
     "ChannelMixin",
     "MouseHandlerAccessor",
-    "BossHealthOverlayAccessor"
+    "BossHealthOverlayAccessor",
+    "HudCrosshairMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -541,6 +541,13 @@ It needs **no Spotify login, token or Premium**:
 
 ---
 
+## Custom crosshair
+
+*GENERAL → Custom Crosshair* (off by default) replaces Minecraft's crosshair with your own. Sizes are in real screen pixels, so it looks the same at any GUI scale. It only shows in first person, like the normal one.
+
+- **Type: Drawn**: pick a **Shape** (Cross, Cross + Dot, Dot, Circle, Circle + Dot, T, X), then set its **Length**, **Thickness**, **Gap**, **Circle Size**, **Dot Size** and **Outline** (a black border, 0 = none), its colour (**Red / Green / Blue**, or **Rainbow**) and **Opacity**.
+- **Type: Image**: use any `.png` crosshair, one you downloaded or drew yourself. Click **Open Folder** (it's `config/qvsmod/crosshairs`), put your images in it, then **Next Image** goes through them (or type the file name in **Image File**). **Image Size** scales it, **Opacity** fades it. If the image can't be loaded, the drawn crosshair is shown instead.
+
 ## Chat features
 
 All of these are in the **CHAT** column and can be turned on or off.

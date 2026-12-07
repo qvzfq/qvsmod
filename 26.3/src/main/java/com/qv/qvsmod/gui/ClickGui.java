@@ -282,6 +282,30 @@ public class ClickGui extends Screen {
 			hudMod.with(hudShow(t, t.displayName), hudSize(t, t.displayName + " Size"));
 		}
 		general.modules.add(hudMod);
+		general.modules.add(new Module("Custom Crosshair", "Your own crosshair instead of Minecraft's. Drawn: pick a shape (cross, dot, circle, T, X) and set its length, thickness, gap, colour and outline. Image: put any .png crosshair (downloaded or your own) in config/qvsmod/crosshairs (Open Folder), then Next Image picks it. Sizes are in real screen pixels, so it looks the same at any GUI scale.")
+				.toggle(() -> c.crosshair, v -> c.crosshair = v)
+				.with(new SCycle("Type", com.qv.qvsmod.feature.Crosshair.MODES, () -> c.crossMode, v -> c.crossMode = v),
+						new SCycle("Shape", com.qv.qvsmod.feature.Crosshair.SHAPES, () -> c.crossShape, v -> c.crossShape = v),
+						new SSlider("Length", 0, 40, 1, () -> c.crossLength, v -> c.crossLength = (int) v, "%.0f px"),
+						new SSlider("Thickness", 1, 12, 1, () -> c.crossThickness, v -> c.crossThickness = (int) v, "%.0f px"),
+						new SSlider("Gap", 0, 30, 1, () -> c.crossGap, v -> c.crossGap = (int) v, "%.0f px"),
+						new SSlider("Circle Size", 2, 40, 1, () -> c.crossCircle, v -> c.crossCircle = (int) v, "%.0f px"),
+						new SSlider("Dot Size", 1, 16, 1, () -> c.crossDot, v -> c.crossDot = (int) v, "%.0f px"),
+						new SSlider("Outline", 0, 4, 1, () -> c.crossOutline, v -> c.crossOutline = (int) v, "%.0f px"),
+						new SSlider("Red", 0, 255, 1, () -> c.crossR, v -> c.crossR = (int) v, "%.0f"),
+						new SSlider("Green", 0, 255, 1, () -> c.crossG, v -> c.crossG = (int) v, "%.0f"),
+						new SSlider("Blue", 0, 255, 1, () -> c.crossB, v -> c.crossB = (int) v, "%.0f"),
+						new SToggle("Rainbow", () -> c.crossRgb, v -> c.crossRgb = v),
+						new SSlider("Opacity", 0, 100, 5, () -> c.crossOpacity, v -> c.crossOpacity = (int) v, "%.0f%%"),
+						new SText("Image File", 80, () -> c.crossImage, v -> c.crossImage = v),
+						new SAction("Next Image", com.qv.qvsmod.feature.Crosshair::nextImage),
+						new SSlider("Image Size", 0.1, 4, 0.05, () -> c.crossImageScale, v -> c.crossImageScale = v, "%.2fx"),
+						new SAction("Open Folder", () -> {
+							try {
+								com.mojang.blaze3d.Blaze3D.openPath(com.qv.qvsmod.feature.Crosshair.folder());
+							} catch (Throwable ignored) {
+							}
+						})));
 		general.modules.add(new Module("HUD Style", "Colors, background, shadow and overall size of the HUD.").with(
 				new SSlider("All HUD Size", 0.5, 2.0, 0.05, () -> c.hudGlobalScale, v -> c.hudGlobalScale = (float) v, "%.2fx"),
 				new SCycle("Label", HudColors.NAMES, () -> c.labelColor, v -> c.labelColor = v),

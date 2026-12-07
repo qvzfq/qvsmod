@@ -121,6 +121,15 @@ public class QvConfig {
 	public boolean clickDelayRaised = false;
 	public boolean clickDelayLowered = false;
 	// Storm pads (M7): PURPLE / YELLOW / GREEN spots
+	// Custom crosshair (sizes in real screen pixels)
+	public boolean crosshair = false;
+	public int crossMode = 0;          // 0 = drawn, 1 = image from config/qvsmod/crosshairs
+	public int crossShape = 0;         // Crosshair.SHAPES
+	public int crossLength = 6, crossThickness = 2, crossGap = 3, crossCircle = 8, crossDot = 2, crossOutline = 1;
+	public int crossR = 255, crossG = 255, crossB = 255, crossOpacity = 100;
+	public boolean crossRgb = false;
+	public String crossImage = "";
+	public double crossImageScale = 1.0;
 	public boolean stormSmartLeap = true;    // Archer Storm Low: Mage if at yellow, else Tank if at yellow, else no leap
 	public boolean stormPadAlert = true;     // title when the 1st crush was at yellow (purple failed)
 	public String stormPadText = "PURPLE FAILED: CRUSH GREEN";
