@@ -490,6 +490,7 @@ public class ClickGui extends Screen {
 				.toggle(() -> c.bloodCamp, v -> c.bloodCamp = v)
 				.with(new SToggle("Kill Mobs Title", () -> c.bloodKillTitle, v -> c.bloodKillTitle = v),
 						new SText("Kill Mobs Text", 40, () -> c.bloodKillText, v -> c.bloodKillText = v),
+						new SSlider("Kill Mobs Time", 0.5, 5, 0.1, () -> c.bloodKillStay, v -> c.bloodKillStay = v, "%.1fs"),
 						new SSlider("Move Time Offset", -3, 3, 0.1, () -> c.bloodMoveOffset, v -> c.bloodMoveOffset = v, "%+.1fs"),
 						new SToggle("Only As Mage", () -> c.bloodOnlyMage, v -> c.bloodOnlyMage = v),
 						new SCycle("Blood Done When", new String[]{"Spawned + Cleared", "Cleared Only"}, () -> c.bloodDoneOn, v -> c.bloodDoneOn = v),
@@ -805,6 +806,10 @@ public class ClickGui extends Screen {
 						new SToggle("Spot Scanner", () -> c.spotScanner, v -> c.spotScanner = v)),
 				tip("Storm (F7/M7), Archer's Storm Low leap: to the Mage if he's at the yellow pad, else to the Tank if he's there, else no leap. Off = always your Storm Low target.",
 						new SToggle("Storm: Smart Yellow Leap", () -> c.stormSmartLeap, v -> c.stormSmartLeap = v)),
+				tip("Storm: how long to wait for the Mage to get to the yellow pad (his leap to the Tank) before going to the Tank instead. You leap to the Mage the moment he's there.",
+						new SSlider("Storm: Wait For Mage", 0, 3, 0.1, () -> c.stormWaitMage, v -> c.stormWaitMage = v, "%.1fs")),
+				tip("Storm: if he isn't crushed this long after Leap 2 Time, the purple crush failed: go to yellow (the Mage if he's there, else the Tank, else you walk).",
+						new SSlider("Storm: Purple Late After", 0, 3, 0.1, () -> c.stormPurpleLate, v -> c.stormPurpleLate = v, "%.1fs")),
 				tip("Storm: if his 1st crush was at YELLOW (the purple crush failed), the Storm leaps are skipped so you can go to green. This shows a title when that happens.",
 						new SToggle("Storm: Purple Failed Title", () -> c.stormPadAlert, v -> c.stormPadAlert = v)),
 				tip("The title's text.",

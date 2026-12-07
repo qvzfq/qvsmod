@@ -80,7 +80,7 @@ public final class BloodCamp {
 		if (t < 0 || t < moveMs()) return;
 		killShown = true;
 		if (c.bloodKillTitle && forMe()) {
-			Announcer.show(c.bloodKillText, "", 0xFF5555, 0, 0);
+			Announcer.showFor(c.bloodKillText, "", 0xFF5555, 0, 0, Math.round(c.bloodKillStay * 1000));
 			if (c.bloodSound && c.bloodVolume > 0) Announcer.play(c.bloodSoundId, 1.0f, c.bloodVolume);
 		}
 	}

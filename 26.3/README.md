@@ -327,7 +327,7 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 
 *DUNGEON → Blood Camp* (on by default). Mostly for the Mage who camps blood:
 
-- **Kill timer**: the Watcher spawns his first mobs, then *moves* a fixed time after the blood opens (F7/M7: 21 s, other floors 23.5–29 s). Before that, killing his mobs doesn't help. The **Blood Camp** HUD element counts down (`Kill Mobs In: 8.4s`) and a **KILL MOBS** title shows when it's time. *Move Time Offset* moves it earlier or later if it's off for you, and *Only As Mage* shows it only when you play Mage.
+- **Kill timer**: the Watcher spawns his first mobs, then *moves* a fixed time after the blood opens (F7/M7: 21 s, other floors 23.5–29 s). Before that, killing his mobs doesn't help. The **Blood Camp** HUD element counts down (`Kill Mobs In: 8.4s`) and a **KILL MOBS** title shows when it's time, for *Kill Mobs Time* (1.5 s). *Move Time Offset* moves it earlier or later if it's off for you, and *Only As Mage* shows it only when you play Mage.
 - **Blood done**: a title and a chat line (`Blood done in 31.2s (fast, usually 33.0s)`) when the blood is cleared (all his mobs dead). *Blood Done When: Spawned + Cleared* also shows it as soon as he has spawned all his mobs, then again when they're all dead. There's also a sound and an optional party message.
 - **Fast or slow Watcher**: it remembers how long the Watcher took on your last 20 runs of each floor. After 3 runs it tells you if this one was fast, normal or slow (*Fast/Slow Margin*, default 2 s).
 - In texts, `{time}` is how long the Watcher took and `{speed}` is fast / normal / slow. *Test* shows the blood done alert. Move the countdown with `/qv hud blood camp`.
@@ -342,7 +342,8 @@ Part of the Leap Helper, not a feature of its own: it stops the Storm leaps from
 - **Purple failed** (his 1st crush was at **yellow**): no Storm leap for the Archer or Mage, because you run to green for the 2nd crush. A title says *PURPLE FAILED: CRUSH GREEN*, and *Tell Party* can send a party message so the Tank knows Storm still needs a 2nd crush.
 - **Already at yellow**: if you're standing on the yellow pad, the Storm leaps don't happen (Archer's Storm Low, Mage's Storm Leap 2).
 - **Really crushed?** Storm's health bar can show 45% before the crush counts, while he still moves and his skulls still hit you. The Archer's Storm Low leap waits until Storm is really crushed: his crush line, or Storm held still under a crusher. If he's crushed but his bar is late, it goes 1 s after the crush.
-- **Smart Yellow Leap** (Archer, Storm Low): right away, leaps to the **Mage** if he's at yellow, else to the **Tank** if he's at yellow; if nobody is at yellow, no leap.
+- **Smart Yellow Leap** (Archer): once Storm is crushed at purple, it leaps you to the **Mage** the moment he's at the yellow pad (he leaps to the Tank there). If he isn't there within *Wait For Mage* (1 s), to the **Tank** if he's at yellow; if nobody is, no leap and you walk.
+- **Purple crush late**: if Storm isn't crushed *Purple Late After* (0.5 s) past *Leap 2 Time*, purple failed and the Mage has gone to yellow: the same yellow leap happens (Mage, else Tank, else you walk).
 
 ## Mask pops
 

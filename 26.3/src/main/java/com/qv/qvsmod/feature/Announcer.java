@@ -59,7 +59,16 @@ public final class Announcer {
 		show(title, subtitle, rgb, soundIndex, 50);
 	}
 
+	/** Like show, but this alert stays for stayMs instead of the usual time. */
+	public static void showFor(String title, String subtitle, int rgb, int soundIndex, int volumePercent, long stayMs) {
+		show(title, subtitle, rgb, soundIndex, volumePercent);
+		stayOverride = stayMs;
+	}
+
+	private static long stayOverride = -1;
+
 	public static void show(String title, String subtitle, int rgb, int soundIndex, int volumePercent) {
+		stayOverride = -1;
 		Announcer.title = title;
 		Announcer.subtitle = subtitle;
 		Announcer.color = rgb & 0xFFFFFF;
@@ -73,7 +82,7 @@ public final class Announcer {
 		if (title == null) return 0;
 		QvConfig c = QvConfig.get();
 		long age = System.currentTimeMillis() - shownAt;
-		long stay = Math.round(c.announceStay * 1000), fade = Math.round(c.announceFade * 1000);
+		long stay = stayOverride >= 0 ? stayOverride : Math.round(c.announceStay * 1000), fade = Math.round(c.announceFade * 1000);
 		if (age > stay + fade) {
 			title = null;
 			return 0;
