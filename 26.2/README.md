@@ -347,6 +347,8 @@ Part of the Leap Helper, not a feature of its own: it stops the Storm leaps from
 
 *DUNGEON → Mask Pops* (on). When your **Bonzo's Mask**, **Spirit Mask** or **Phoenix** pet saves you from dying (their chat lines: "Your Bonzo's Mask saved your life!", "Second Wind Activated! Your Spirit Mask saved your life!", "Your Phoenix Pet saved you from certain death!"):
 
+Changing servers (another lobby, island or dungeon) resets the timers, Phoenix included, because the game resets the cooldowns too.
+
 - **On Pop**: the vanilla **totem animation**, just **your text** on screen, both, or nothing.
 - **Animation Item**: what the animation shows: a **Totem**, **the mask itself** (the exact mask you were wearing, with its skin; the Phoenix uses a fire charge), or a **Custom Item** by its Minecraft id (`golden_apple`, `nether_star`, `minecraft:enchanted_golden_apple`...).
 - **Pop Sound**: the totem sound by default, or pick another one (Pling, Level Up, Bell, Anvil, Wither Spawn...), with its own volume and a *Test Sound* button.

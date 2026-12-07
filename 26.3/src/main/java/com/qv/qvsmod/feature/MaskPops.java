@@ -190,8 +190,23 @@ public final class MaskPops {
 	}
 
 	/** Every client tick: "ready" alerts. */
+	private static Object lastLevel = null;
+
+	/** Changing servers (another lobby, island or dungeon) resets every cooldown in the game: Bonzo, Spirit and Phoenix too. */
+	private static void serverChanged() {
+		for (int i = 0; i < popAt.length; i++) {
+			popAt[i] = 0;
+			readySaid[i] = false;
+		}
+	}
+
 	public static void tick() {
 		QvConfig c = QvConfig.get();
+		Object level = Minecraft.getInstance().level;
+		if (level != lastLevel) {
+			if (lastLevel != null && level != null) serverChanged();
+			lastLevel = level;
+		}
 		if (++scanTick >= 10) {
 			scanTick = 0;
 			scanIcons();
