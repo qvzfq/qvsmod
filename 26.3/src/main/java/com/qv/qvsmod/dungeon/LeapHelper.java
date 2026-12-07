@@ -1281,6 +1281,7 @@ public final class LeapHelper {
 		doorTick();
 		crystalTick();
 		stormCues();
+		trackStorm();
 		stormLowTick();
 	}
 
@@ -1380,12 +1381,56 @@ public final class LeapHelper {
 		crush1Pad = pad;
 	}
 
+	// ---- is Storm really crushed? His health bar can show 45% before the crush counts, while he still
+	// moves and his skulls still hit you. A crusher holds him still, so: the crush line, or Storm not
+	// moving under a crusher.
+	private static final double[][] stormTrail = new double[6][];
+	private static int stormTrailAt = 0;
+	static boolean testStill = false; // offline tests: Storm is held still
+
+	private static void trackStorm() {
+		if (!DungeonTracker.inStorm()) {
+			stormTrailAt = 0;
+			return;
+		}
+		stormTrail[stormTrailAt % stormTrail.length] = stormPos();
+		stormTrailAt++;
+	}
+
+	/** Storm hasn't moved for the last 6 ticks, under a crusher. */
+	private static boolean stormHeldStill() {
+		if (testSink != null) return testStill;
+		if (stormTrailAt < stormTrail.length) return false;
+		double[] first = stormTrail[0];
+		if (first == null || crusherNear(first) == null) return false;
+		for (double[] p : stormTrail) {
+			if (p == null || Math.abs(p[0] - first[0]) > 0.15 || Math.abs(p[1] - first[1]) > 0.15 || Math.abs(p[2] - first[2]) > 0.15) return false;
+		}
+		return true;
+	}
+
 	static void stormLowTick() {
+		if (stormLowAt == 0 && crushes >= 1 && cls().equals("Archer") && bossOn() && !fired.contains("stormlow")
+				&& System.currentTimeMillis() - crushReal >= 1000 && fired.add("stormlow")) {
+			stormLowAt = System.currentTimeMillis(); // crushed, but his bar hasn't gone down to Storm At yet: go anyway
+			debug("Storm crushed a second ago, his health bar is late: deciding the Storm Low leap now");
+		}
 		if (stormLowAt == 0) return;
 		QvConfig c = QvConfig.get();
 		long age = System.currentTimeMillis() - stormLowAt;
-		if (crushes == 0 && age < 700 && testSink == null) return;
 		String why = "Storm low";
+		if (crushes == 0) {
+			// his bar says 45% but the crush hasn't counted: wait while he still moves (his skulls still hit)
+			if (!stormHeldStill()) {
+				if (age > 20_000) {
+					stormLowAt = 0;
+					debug(why + ": Storm was never crushed, no leap");
+				} else if (age < 60) debug(why + ": his bar is low but he isn't crushed yet (still moving): waiting");
+				return;
+			}
+			debug(why + ": Storm is held still under a crusher (crushed before the line came)");
+			if (crush1Pad == null) crush1Pad = crusherNear(stormTrail[0]);
+		}
 		if (purpleFailed()) {
 			stormLowAt = 0;
 			debug(why + ": Storm's 1st crush was at YELLOW (purple failed), no leap: go to GREEN for the 2nd crush");
