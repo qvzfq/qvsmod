@@ -88,12 +88,15 @@ public final class BloodCamp {
 		if (!line.startsWith("[BOSS] The Watcher:")) return;
 		QvConfig c = QvConfig.get();
 		syncRun();
-		if (line.equals(DONE_SPAWNING) && spawnedMs < 0) {
+		if (c.debugMessages) Msg.info(Component.literal("[debug] blood: " + line).withStyle(ChatFormatting.DARK_GRAY));
+		boolean spawned = line.equals(DONE_SPAWNING) || line.contains("enough for now");
+		if (spawned && spawnedMs < 0) {
 			spawnedMs = Math.max(0, sinceOpen());
 			speedWord = rate(spawnedMs);
 			if (spawnedMs > 0) remember(spawnedMs);
 		}
-		boolean done = c.bloodDoneOn == 0 ? line.equals(DONE_SPAWNING) : line.equals(CLEARED);
+		// All Spawned: the Watcher's "all spawned" line, or the blood being cleared if that line didn't come first
+		boolean done = c.bloodDoneOn == 0 ? spawned || line.equals(CLEARED) : line.equals(CLEARED);
 		if (!done || doneShown || !c.bloodCamp) return;
 		doneShown = true;
 		doneAt = System.currentTimeMillis();
