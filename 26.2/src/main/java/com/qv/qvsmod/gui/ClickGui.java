@@ -274,14 +274,16 @@ public class ClickGui extends Screen {
 			}
 		}));
 
-		Column hud = new Column("hud", "HUD");
-		for (HudElementType t : HudElementType.values()) {
-			HudPos pos = c.hud(t);
-			hud.modules.add(new Module(t.displayName, "Show " + t.displayName + " on the HUD. Right-click for its size.")
-					.toggle(() -> pos.enabled, v -> pos.enabled = v)
-					.with(new SSlider("Size", 0.5, 3.0, 0.1, () -> pos.scale, v -> pos.scale = (float) v, "%.1fx")));
+		// The HUD: the general elements here; every feature's own HUD (splits, Spotify, mask timers...)
+		// is shown and sized in that feature's settings. Moving and resizing: Edit Layout (or the HUD button).
+		Module hudMod = new Module("HUD", "The general HUD elements: turn each on or off and set its size. A feature's own HUD (splits, score, Spotify, mask timers, blood camp...) is in that feature's settings. Edit Layout: drag elements around and scroll to resize.")
+				.with(new SAction("Edit Layout", () -> Mc.setScreen(new HudEditorScreen(this))));
+		for (HudElementType t : new HudElementType[]{HudElementType.PING, HudElementType.FPS, HudElementType.COORDS, HudElementType.DIRECTION,
+				HudElementType.SBTIME, HudElementType.CLOCK, HudElementType.ALERTS}) {
+			hudMod.with(hudShow(t, t.displayName), hudSize(t, t.displayName + " Size"));
 		}
-		hud.modules.add(new Module("HUD Style", "Colors, background, shadow and overall size of the HUD.").with(
+		general.modules.add(hudMod);
+		general.modules.add(new Module("HUD Style", "Colors, background, shadow and overall size of the HUD.").with(
 				new SSlider("All HUD Size", 0.5, 2.0, 0.05, () -> c.hudGlobalScale, v -> c.hudGlobalScale = (float) v, "%.2fx"),
 				new SCycle("Label", HudColors.NAMES, () -> c.labelColor, v -> c.labelColor = v),
 				new SCycle("Value", HudColors.NAMES, () -> c.valueColor, v -> c.valueColor = v),
@@ -298,8 +300,6 @@ public class ClickGui extends Screen {
 				new SToggle("RGB Leap Cue", () -> c.leapCueRgb, v -> c.leapCueRgb = v),
 				new SToggle("Background", () -> c.hudBackground, v -> c.hudBackground = v),
 				new SToggle("Text Shadow", () -> c.hudShadow, v -> c.hudShadow = v)));
-		hud.modules.add(new Module("Edit Layout", "Drag HUD elements around and resize them (scroll).")
-				.onClick(() -> Mc.setScreen(new HudEditorScreen(this))));
 
 		Column chat = new Column("chat", "CHAT");
 		chat.modules.add(new Module("Hide Lobby Joins", "Hides '[MVP+] Name joined the lobby!'.").toggle(() -> c.hideLobbyJoins, v -> c.hideLobbyJoins = v));
@@ -520,6 +520,7 @@ public class ClickGui extends Screen {
 				.toggle(() -> c.ledgeWarning, v -> {
 					c.ledgeWarning = v;
 					c.ledgeChosen = true;
+					if (v) c.hud(HudElementType.LEDGE).enabled = true;
 				})
 				.with(new SToggle("Only In Storm", () -> c.ledgeOnlyStorm, v -> c.ledgeOnlyStorm = v),
 						new SToggle("Warning Sound", () -> c.ledgeSound, v -> c.ledgeSound = v),
@@ -606,7 +607,19 @@ public class ClickGui extends Screen {
 		dev.modules.add(new Module("Debug Messages", "Prints dungeon split events in chat, to check detection.")
 				.toggle(() -> c.debugMessages, v -> c.debugMessages = v));
 
-		columns.addAll(List.of(general, hud, chat, cmds, dungeon, media, dev));
+		// each feature's own HUD element: shown and sized in the feature's settings
+		extend(dungeon, "Run Splits", hudSize(HudElementType.SPLITS, "HUD Size"));
+		extend(dungeon, "Score Calculator", hudSize(HudElementType.SCORE, "HUD Size"));
+		extend(media, "Spotify HUD", hudSize(HudElementType.SPOTIFY, "HUD Size"));
+		extend(dungeon, "Storm Ledge Warning", hudSize(HudElementType.LEDGE, "HUD Size"));
+		extend(dungeon, "Mask Pops", hudShow(HudElementType.MASKS, "Show Timers"), hudSize(HudElementType.MASKS, "Timers Size"),
+				hudSize(HudElementType.MASK_INVULN, "Invincibility Size"));
+		extend(dungeon, "Blood Camp", hudShow(HudElementType.BLOOD, "Show Countdown"), hudSize(HudElementType.BLOOD, "Countdown Size"));
+		extend(dungeon, "Leap Helper (Beta)", hudShow(HudElementType.STORM_TIMER, "Storm Tick Timer"), hudSize(HudElementType.STORM_TIMER, "Storm Timer Size"),
+				hudSize(HudElementType.LEAP_CUE, "Leap Cue Size"));
+		extend(dungeon, "Slayer Timer", hudShow(HudElementType.SLAYER, "Show On HUD"), hudSize(HudElementType.SLAYER, "HUD Size"));
+		extend(dungeon, "Timer Alerts", hudShow(HudElementType.TIMERS, "Timers On HUD"), hudSize(HudElementType.TIMERS, "Timers Size"));
+		columns.addAll(List.of(general, chat, cmds, dungeon, media, dev));
 	}
 
 	// ------------------------------------------------------------------ pop-up panels (Leap Helper)
@@ -1045,6 +1058,24 @@ public class ClickGui extends Screen {
 		if (mouseY >= y && mouseY < y + h) {
 			if (mouseX >= sx - 24 && mouseX < sx - 4) g.setTooltipForNextFrame(this.font, Component.literal("Edit HUD layout"), mouseX, mouseY);
 			if (mouseX >= sx + sw + 4 && mouseX < sx + sw + 24) g.setTooltipForNextFrame(this.font, Component.literal("Show all commands in chat"), mouseX, mouseY);
+		}
+	}
+
+	private Setting hudShow(HudElementType t, String label) {
+		HudPos pos = QvConfig.get().hud(t);
+		return new SToggle(label, () -> pos.enabled, v -> pos.enabled = v);
+	}
+
+	private Setting hudSize(HudElementType t, String label) {
+		HudPos pos = QvConfig.get().hud(t);
+		return new SSlider(label, 0.5, 3.0, 0.1, () -> pos.scale, v -> pos.scale = (float) v, "%.1fx");
+	}
+
+	/** Adds settings to a module that's already in a column (by its name). */
+	private static void extend(Column col, String name, Setting... s) {
+		for (Module m : col.modules) if (m.name.equals(name)) {
+			m.with(s);
+			return;
 		}
 	}
 
