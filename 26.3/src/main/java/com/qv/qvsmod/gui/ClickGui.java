@@ -780,8 +780,6 @@ public class ClickGui extends Screen {
 						new SToggle("Spot Scanner", () -> c.spotScanner, v -> c.spotScanner = v)),
 				tip("Storm (F7/M7), Archer's Storm Low leap: to the Mage if he's at the yellow pad, else to the Tank if he's there, else no leap. Off = always your Storm Low target.",
 						new SToggle("Storm: Smart Yellow Leap", () -> c.stormSmartLeap, v -> c.stormSmartLeap = v)),
-				tip("Storm: how long to wait for the Mage to reach the yellow pad before checking for the Tank.",
-						new SSlider("Storm: Wait For Mage", 0, 3, 0.1, () -> c.stormWaitMage, v -> c.stormWaitMage = v, "%.1fs")),
 				tip("Storm: if his 1st crush was at YELLOW (the purple crush failed), the Storm leaps are skipped so you can go to green. This shows a title when that happens.",
 						new SToggle("Storm: Purple Failed Title", () -> c.stormPadAlert, v -> c.stormPadAlert = v)),
 				tip("The title's text.",

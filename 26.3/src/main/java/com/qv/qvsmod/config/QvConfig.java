@@ -122,7 +122,6 @@ public class QvConfig {
 	public boolean clickDelayLowered = false;
 	// Storm pads (M7): PURPLE / YELLOW / GREEN spots
 	public boolean stormSmartLeap = true;    // Archer Storm Low: Mage if at yellow, else Tank if at yellow, else no leap
-	public double stormWaitMage = 1.5;       // seconds to wait for the Mage to reach yellow
 	public boolean stormPadAlert = true;     // title when the 1st crush was at yellow (purple failed)
 	public String stormPadText = "PURPLE FAILED: CRUSH GREEN";
 	public boolean stormPadParty = false;

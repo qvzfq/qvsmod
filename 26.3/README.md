@@ -341,7 +341,7 @@ Part of the Leap Helper, not a feature of its own: it stops the Storm leaps from
 - When Storm gets crushed the first time, it checks which pad he was crushed at.
 - **Purple failed** (his 1st crush was at **yellow**): no Storm leap for the Archer or Mage, because you run to green for the 2nd crush. A title says *PURPLE FAILED: CRUSH GREEN*, and *Tell Party* can send a party message so the Tank knows Storm still needs a 2nd crush.
 - **Already at yellow**: if you're standing on the yellow pad, the Storm leaps don't happen (Archer's Storm Low, Mage's Storm Leap 2).
-- **Smart Yellow Leap** (Archer, Storm Low): leaps to the **Mage** if he's at yellow; if he isn't there within *Wait For Mage* (1.5 s), to the **Tank** if he's at yellow; if nobody is at yellow, no leap.
+- **Smart Yellow Leap** (Archer, Storm Low): right away, leaps to the **Mage** if he's at yellow, else to the **Tank** if he's at yellow; if nobody is at yellow, no leap.
 
 ## Mask pops
 

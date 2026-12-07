@@ -1365,8 +1365,7 @@ public final class LeapHelper {
 	 *  - waits a moment for the crush line, to know where Storm got crushed
 	 *  - purple crush failed (1st crush at yellow): no leap, you run to green for the 2nd crush
 	 *  - you're already at the yellow pad: no leap
-	 *  - Smart Yellow Leap: the Mage if he's at yellow (he leaps to the Tank there),
-	 *    else the Tank if he's at yellow, else no leap
+	 *  - Smart Yellow Leap, right away: the Mage if he's at yellow, else the Tank if he's at yellow, else no leap
 	 */
 	static String testMyPad = null, testCrushPad = null; // offline tests: the pad you're on / where Storm got crushed
 
@@ -1411,10 +1410,9 @@ public final class LeapHelper {
 			leapTo(5, why + " (Mage is at yellow)");
 			return;
 		}
-		if (age < Math.round(c.stormWaitMage * 1000)) return; // give the Mage time to get there
 		stormLowAt = 0;
 		if (tank != null && !Party.isDead(tank) && "YELLOW".equals(padOf(posOf(tank)))) {
-			leapTo(3, why + " (Mage isn't at yellow, the Tank is)");
+			leapTo(3, why + " (the Mage isn't at yellow, the Tank is)");
 			return;
 		}
 		debug(why + ": nobody is at the yellow pad, no leap");
