@@ -328,7 +328,7 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 *DUNGEON → Blood Camp* (on by default). Mostly for the Mage who camps blood:
 
 - **Kill timer**: the Watcher spawns his first mobs, then *moves* a fixed time after the blood opens (F7/M7: 21 s, other floors 23.5–29 s). Before that, killing his mobs doesn't help. The **Blood Camp** HUD element counts down (`Kill Mobs In: 8.4s`) and a **KILL MOBS** title shows when it's time. *Move Time Offset* moves it earlier or later if it's off for you, and *Only As Mage* shows it only when you play Mage.
-- **Blood done**: a title and a chat line (`Blood done in 31.2s (fast, usually 33.0s)`) when the Watcher has spawned all his mobs ("That will be enough for now."). *Blood Done When* can switch it to when the blood is cleared. There's also a sound and an optional party message.
+- **Blood done**: a title and a chat line (`Blood done in 31.2s (fast, usually 33.0s)`) when the blood is cleared (all his mobs dead). *Blood Done When: Spawned Or Cleared* shows it as soon as he has spawned all his mobs instead. There's also a sound and an optional party message.
 - **Fast or slow Watcher**: it remembers how long the Watcher took on your last 20 runs of each floor. After 3 runs it tells you if this one was fast, normal or slow (*Fast/Slow Margin*, default 2 s).
 - In texts, `{time}` is how long the Watcher took and `{speed}` is fast / normal / slow. *Test* shows the blood done alert. Move the countdown with `/qv hud blood camp`.
 

@@ -134,7 +134,7 @@ public class QvConfig {
 	public boolean bloodKillTitle = true;
 	public String bloodKillText = "KILL MOBS";
 	public double bloodMoveOffset = 0.0;     // seconds added to the Watcher move time
-	public int bloodDoneOn = 0;              // 0 = all mobs spawned, 1 = blood cleared
+	public int bloodDoneOn = 1;              // 0 = all spawned (or cleared, whichever first), 1 = blood cleared (all mobs dead)
 	public boolean bloodDoneTitle = true;
 	public String bloodDoneText = "BLOOD DONE";
 	public boolean bloodDoneChat = true;
