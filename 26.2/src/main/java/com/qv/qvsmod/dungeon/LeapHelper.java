@@ -808,6 +808,7 @@ public final class LeapHelper {
 
 	/** Storm's health bar (0-1). Archer: leap the first time it goes down to Storm At (45% = 450M/1B). */
 	static void stormFill(float fill) {
+		StormRecorder.hp(fill);
 		if (!bossOn() || !cls().equals("Archer") || fired.contains("stormlow")) return;
 		float at = LeapRules.get("Archer.stormAt") / 100f;
 		if (fill > at + 0.03f) stormHigh = true;
@@ -1252,6 +1253,7 @@ public final class LeapHelper {
 			giveUpAt = Math.max(giveUpAt, pendingAt + 1500);
 		}
 		if (line.equals("The gate has been destroyed!")) gateDestroyed();
+		StormRecorder.chat(line);
 		QvConfig c = QvConfig.get();
 		if (!bossOn()) return;
 		// Storm dead backups: his last line, or Goldor starting to talk
@@ -1283,6 +1285,7 @@ public final class LeapHelper {
 		crystalTick();
 		stormCues();
 		stormLowTick();
+		StormRecorder.tick();
 	}
 
 	// ---------------------------------------------------------------- Storm pads (M7)
@@ -1455,6 +1458,7 @@ public final class LeapHelper {
 	static void stormCrushed() {
 		if (!DungeonTracker.inStorm()) return;
 		crushes++;
+		StormRecorder.crush(crushes);
 		crushReal = System.currentTimeMillis();
 		crushTick = com.qv.qvsmod.feature.ServerTicks.ticks();
 		QvConfig c = QvConfig.get();

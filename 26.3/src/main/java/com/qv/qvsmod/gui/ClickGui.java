@@ -479,7 +479,7 @@ public class ClickGui extends Screen {
 						new SSlider("Volume", 0, 100, 5, () -> c.bloodVolume, v -> c.bloodVolume = (int) v, "%.0f%%"),
 						new SSlider("Fast/Slow Margin", 0.5, 10, 0.5, () -> c.bloodFastMargin, v -> c.bloodFastMargin = v, "%.1fs"),
 						new SAction("Test", com.qv.qvsmod.feature.BloodCamp::test)));
-		dungeon.modules.add(new Module("Storm Pads (M7)", "Checks where Storm gets crushed. Save the pads once: stand on each and type /qv spot save PURPLE (then YELLOW and GREEN). If his 1st crush happens at YELLOW (the purple crush failed), there's no Storm leap for the Archer and Mage (you run to green for the 2nd crush) and you get a title (and a party message if you want, so the Tank knows Storm still needs a 2nd crush). If you're already at the yellow pad, Storm leaps don't happen. Smart Yellow Leap (Archer, Storm Low): leaps to the Mage if he's at yellow, else to the Tank if he's at yellow, else no leap.")
+		dungeon.modules.add(new Module("Storm Pads (F7/M7)", "Checks where Storm gets crushed. Save the pads once: stand on each and type /qv spot save PURPLE (then YELLOW and GREEN). If his 1st crush happens at YELLOW (the purple crush failed), there's no Storm leap for the Archer and Mage (you run to green for the 2nd crush) and you get a title (and a party message if you want, so the Tank knows Storm still needs a 2nd crush). If you're already at the yellow pad, Storm leaps don't happen. Smart Yellow Leap (Archer, Storm Low): leaps to the Mage if he's at yellow, else to the Tank if he's at yellow, else no leap.")
 				.with(new SToggle("Smart Yellow Leap", () -> c.stormSmartLeap, v -> c.stormSmartLeap = v),
 						new SSlider("Wait For Mage", 0, 3, 0.1, () -> c.stormWaitMage, v -> c.stormWaitMage = v, "%.1fs"),
 						new SToggle("Purple Failed Title", () -> c.stormPadAlert, v -> c.stormPadAlert = v),
@@ -607,6 +607,8 @@ public class ClickGui extends Screen {
 		}));
 		dev.modules.add(new Module("Check For Updates", "When you start the game, checks GitHub for a newer qvsmod. If there is one, a popup asks if you want to open the download page.")
 				.toggle(() -> c.updateCheck, v -> c.updateCheck = v));
+		dev.modules.add(new Module("Record Storm", "During the F7/M7 Storm fight, writes where Storm, you and the other players are (10 times a second), the block under your feet, Storm's health and his lines to config/qvsmod/storm.log. Used to find the crushers and pads. Leave it off normally.")
+				.toggle(() -> c.stormRecord, v -> c.stormRecord = v));
 		dev.modules.add(new Module("Debug Messages", "Prints dungeon split events in chat, to check detection.")
 				.toggle(() -> c.debugMessages, v -> c.debugMessages = v));
 

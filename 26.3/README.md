@@ -332,10 +332,11 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 - **Fast or slow Watcher**: it remembers how long the Watcher took on your last 20 runs of each floor. After 3 runs it tells you if this one was fast, normal or slow (*Fast/Slow Margin*, default 2 s).
 - In texts, `{time}` is how long the Watcher took and `{speed}` is fast / normal / slow. *Test* shows the blood done alert. Move the countdown with `/qv hud blood camp`.
 
-## Storm pads (M7)
+## Storm pads (F7 / M7)
 
-*DUNGEON → Storm Pads (M7)*. First save the three pads once: stand on each pad and type `/qv spot save PURPLE`, `/qv spot save YELLOW` and `/qv spot save GREEN`.
+*DUNGEON → Storm Pads (F7/M7)*. First save the three pads once: stand on each pad and type `/qv spot save PURPLE`, `/qv spot save YELLOW` and `/qv spot save GREEN`.
 
+- Storm has four pads: purple, yellow, green and red (red doesn't crush). Storm has to be under a crusher (purple, yellow or green) while a player stands on that pad.
 - When Storm gets crushed the first time, it checks which pad he was crushed at.
 - **Purple failed** (his 1st crush was at **yellow**): no Storm leap for the Archer or Mage, because you run to green for the 2nd crush. A title says *PURPLE FAILED: CRUSH GREEN*, and *Tell Party* can send a party message so the Tank knows Storm still needs a 2nd crush.
 - **Already at yellow**: if you're standing on the yellow pad, the Storm leaps don't happen (Archer's Storm Low, Mage's Storm Leap 2).
