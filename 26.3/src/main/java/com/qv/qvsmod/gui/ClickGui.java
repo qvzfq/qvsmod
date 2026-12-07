@@ -273,15 +273,20 @@ public class ClickGui extends Screen {
 			}
 		}));
 
-		// The HUD: the general elements here; every feature's own HUD (splits, Spotify, mask timers...)
-		// is shown and sized in that feature's settings. Moving and resizing: Edit Layout (or the HUD button).
-		Module hudMod = new Module("HUD", "The general HUD elements: turn each on or off and set its size. A feature's own HUD (splits, score, Spotify, mask timers, blood camp...) is in that feature's settings. Edit Layout: drag elements around and scroll to resize.")
-				.with(new SAction("Edit Layout", () -> Mc.setScreen(new HudEditorScreen(this))));
+		// HUD: one simple list. Each element: click = on/off, right-click = its size. Splits, Score and
+		// Spotify are switched on in their own feature (DUNGEON / MEDIA), so they're not listed twice.
+		Column hud = new Column("hud", "HUD");
+		hud.modules.add(new Module("Edit Layout", "Drag the HUD elements around and scroll on one to resize it.")
+				.onClick(() -> Mc.setScreen(new HudEditorScreen(this))));
 		for (HudElementType t : new HudElementType[]{HudElementType.PING, HudElementType.FPS, HudElementType.COORDS, HudElementType.DIRECTION,
-				HudElementType.SBTIME, HudElementType.CLOCK, HudElementType.ALERTS}) {
-			hudMod.with(hudShow(t, t.displayName), hudSize(t, t.displayName + " Size"));
+				HudElementType.SBTIME, HudElementType.CLOCK, HudElementType.TIMERS, HudElementType.SLAYER, HudElementType.ALERTS,
+				HudElementType.BLOOD, HudElementType.STORM_TIMER, HudElementType.LEAP_CUE, HudElementType.LEDGE,
+				HudElementType.MASKS, HudElementType.MASK_INVULN}) {
+			HudPos pos = c.hud(t);
+			hud.modules.add(new Module(t.displayName, "Show " + t.displayName + " on the HUD. Right-click for its size.")
+					.toggle(() -> pos.enabled, v -> pos.enabled = v)
+					.with(new SSlider("Size", 0.5, 3.0, 0.1, () -> pos.scale, v -> pos.scale = (float) v, "%.1fx")));
 		}
-		general.modules.add(hudMod);
 		general.modules.add(new Module("Custom Crosshair", "Your own crosshair instead of Minecraft's. Drawn: pick a shape (cross, dot, circle, T, X) and set its length, thickness, gap, colour and outline. Image: put any .png crosshair (downloaded or your own) in config/qvsmod/crosshairs (Open Folder), then Next Image picks it. Sizes are in real screen pixels, so it looks the same at any GUI scale.")
 				.toggle(() -> c.crosshair, v -> c.crosshair = v)
 				.with(new SCycle("Type", com.qv.qvsmod.feature.Crosshair.MODES, () -> c.crossMode, v -> c.crossMode = v),
@@ -306,7 +311,7 @@ public class ClickGui extends Screen {
 							} catch (Throwable ignored) {
 							}
 						})));
-		general.modules.add(new Module("HUD Style", "Colors, background, shadow and overall size of the HUD.").with(
+		hud.modules.add(new Module("HUD Style", "Colors, background, shadow and overall size of the HUD.").with(
 				new SSlider("All HUD Size", 0.5, 2.0, 0.05, () -> c.hudGlobalScale, v -> c.hudGlobalScale = (float) v, "%.2fx"),
 				new SCycle("Label", HudColors.NAMES, () -> c.labelColor, v -> c.labelColor = v),
 				new SCycle("Value", HudColors.NAMES, () -> c.valueColor, v -> c.valueColor = v),
@@ -629,19 +634,11 @@ public class ClickGui extends Screen {
 		dev.modules.add(new Module("Debug Messages", "Prints dungeon split events in chat, to check detection.")
 				.toggle(() -> c.debugMessages, v -> c.debugMessages = v));
 
-		// each feature's own HUD element: shown and sized in the feature's settings
+		// Splits, Score and Spotify: their size sits next to their switch
 		extend(dungeon, "Run Splits", hudSize(HudElementType.SPLITS, "HUD Size"));
 		extend(dungeon, "Score Calculator", hudSize(HudElementType.SCORE, "HUD Size"));
 		extend(media, "Spotify HUD", hudSize(HudElementType.SPOTIFY, "HUD Size"));
-		extend(dungeon, "Storm Ledge Warning", hudSize(HudElementType.LEDGE, "HUD Size"));
-		extend(dungeon, "Mask Pops", hudShow(HudElementType.MASKS, "Show Timers"), hudSize(HudElementType.MASKS, "Timers Size"),
-				hudSize(HudElementType.MASK_INVULN, "Invincibility Size"));
-		extend(dungeon, "Blood Camp", hudShow(HudElementType.BLOOD, "Show Countdown"), hudSize(HudElementType.BLOOD, "Countdown Size"));
-		extend(dungeon, "Leap Helper (Beta)", hudShow(HudElementType.STORM_TIMER, "Storm Tick Timer"), hudSize(HudElementType.STORM_TIMER, "Storm Timer Size"),
-				hudSize(HudElementType.LEAP_CUE, "Leap Cue Size"));
-		extend(dungeon, "Slayer Timer", hudShow(HudElementType.SLAYER, "Show On HUD"), hudSize(HudElementType.SLAYER, "HUD Size"));
-		extend(dungeon, "Timer Alerts", hudShow(HudElementType.TIMERS, "Timers On HUD"), hudSize(HudElementType.TIMERS, "Timers Size"));
-		columns.addAll(List.of(general, chat, cmds, dungeon, media, dev));
+		columns.addAll(List.of(general, hud, chat, cmds, dungeon, media, dev));
 	}
 
 	// ------------------------------------------------------------------ pop-up panels (Leap Helper)

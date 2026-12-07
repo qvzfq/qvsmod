@@ -45,7 +45,7 @@ Everything runs on your side (client-side). Every message the mod prints starts 
 
 ## The menu
 
-The menu looks like the NoammAddons ClickGUI. It has six columns: **GENERAL, CHAT, COMMANDS, DUNGEON, MEDIA, DEV**.
+The menu looks like the NoammAddons ClickGUI. It has seven columns: **GENERAL, HUD, CHAT, COMMANDS, DUNGEON, MEDIA, DEV**.
 
 | Action | What it does |
 |---|---|
@@ -87,7 +87,7 @@ Settings save on their own when you close the menu. You can change the menu key 
 
 **Not sure what an option does? Hover over it in the menu**: every option shows a short explanation.
 
-*GENERAL → HUD* has the general elements (Ping, FPS, Coordinates, Direction, SkyBlock Time, Real Clock, Alerts): turn each on or off and set its size there. A feature's own HUD is shown and sized in that feature's settings (Run Splits, Score Calculator, Spotify HUD, Mask Pops, Blood Camp, Storm Ledge Warning, Leap Helper for the Storm Tick Timer and Leap Cue, Slayer Timer, Timer Alerts). *Edit Layout* (or the HUD button at the bottom) moves and resizes everything.
+The **HUD** column lists every element: click one to turn it on or off, right-click it for its size. *Edit Layout* (or the HUD button at the bottom) moves and resizes them. Splits, Score and Spotify are turned on in their own feature (DUNGEON / MEDIA), with their size next to it.
 
 | Element | Shows |
 |---|---|
@@ -119,7 +119,7 @@ Settings save on their own when you close the menu. You can change the menu key 
   - **Align**: left, centred or right inside the element's box
 - The Spotify card and the ledge warning also have their own settings in the menu.
 
-**HUD Style** (GENERAL column) changes the label and value colors, the background, the text shadow and the size of the whole HUD.
+**HUD Style** (HUD column) changes the label and value colors, the background, the text shadow and the size of the whole HUD.
 
 **Colours:** every colour choice has two extra options at the end: **Custom** (your own colour from the *Label/Value Red/Green/Blue* sliders in HUD Style) and **RGB** (a rainbow that keeps cycling; *RGB Speed* sets how many seconds one cycle takes). This works for the HUD label/value colours, per element in `/qv hud` (Label / Value buttons), and there are RGB switches for the menu (*Menu Color → RGB (rainbow)*), the alerts (*RGB Alerts*), the Leap Cue (*RGB Leap Cue*) and the Spotify card border (*RGB Border*).
 
