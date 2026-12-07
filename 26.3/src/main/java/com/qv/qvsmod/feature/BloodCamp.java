@@ -31,7 +31,7 @@ public final class BloodCamp {
 	private static final int[] MOVE_TICKS = {480, 580, 500, 500, 500, 470, 470, 420};
 
 	private static Long runKey = null;        // the blood-open moment this state belongs to
-	private static boolean killShown = false, doneShown = false;
+	private static boolean killShown = false, doneShown = false, clearShown = false;
 	private static long spawnedMs = -1;       // blood open -> "That will be enough for now." (server time), -1 = not yet
 	private static long doneAt = 0;           // real time the blood was done (for the HUD)
 	private static String speedWord = "";
@@ -42,6 +42,7 @@ public final class BloodCamp {
 			runKey = key;
 			killShown = false;
 			doneShown = false;
+			clearShown = false;
 			spawnedMs = -1;
 			doneAt = 0;
 			speedWord = "";
@@ -95,10 +96,13 @@ public final class BloodCamp {
 			speedWord = rate(spawnedMs);
 			if (spawnedMs > 0) remember(spawnedMs);
 		}
-		// All Spawned: the Watcher's "all spawned" line, or the blood being cleared if that line didn't come first
-		boolean done = c.bloodDoneOn == 0 ? spawned || line.equals(CLEARED) : line.equals(CLEARED);
-		if (!done || doneShown || !c.bloodCamp) return;
+		// Spawned + Cleared: when the Watcher has spawned all his mobs, and again when they're all dead.
+		// Cleared Only: when they're all dead.
+		boolean cleared = line.equals(CLEARED);
+		boolean done = cleared ? !clearShown : (c.bloodDoneOn == 0 && spawned && !doneShown);
+		if (!done || !c.bloodCamp) return;
 		doneShown = true;
+		if (cleared) clearShown = true;
 		doneAt = System.currentTimeMillis();
 		String time = spawnedMs > 0 ? String.format(Locale.US, "%.1fs", spawnedMs / 1000.0) : "?";
 		if (c.bloodDoneTitle) {

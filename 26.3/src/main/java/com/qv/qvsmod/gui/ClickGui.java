@@ -467,7 +467,7 @@ public class ClickGui extends Screen {
 						new SText("Kill Mobs Text", 40, () -> c.bloodKillText, v -> c.bloodKillText = v),
 						new SSlider("Move Time Offset", -3, 3, 0.1, () -> c.bloodMoveOffset, v -> c.bloodMoveOffset = v, "%+.1fs"),
 						new SToggle("Only As Mage", () -> c.bloodOnlyMage, v -> c.bloodOnlyMage = v),
-						new SCycle("Blood Done When", new String[]{"Spawned Or Cleared", "Blood Cleared"}, () -> c.bloodDoneOn, v -> c.bloodDoneOn = v),
+						new SCycle("Blood Done When", new String[]{"Spawned + Cleared", "Cleared Only"}, () -> c.bloodDoneOn, v -> c.bloodDoneOn = v),
 						new SToggle("Blood Done Title", () -> c.bloodDoneTitle, v -> c.bloodDoneTitle = v),
 						new SText("Title Text", 40, () -> c.bloodDoneText, v -> c.bloodDoneText = v),
 						new SToggle("Chat Line", () -> c.bloodDoneChat, v -> c.bloodDoneChat = v),
