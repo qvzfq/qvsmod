@@ -1287,44 +1287,54 @@ public final class LeapHelper {
 		StormRecorder.tick();
 	}
 
-	// ---------------------------------------------------------------- Storm pads (M7)
+	// ---------------------------------------------------------------- Storm pads (F7 / M7)
+	// The boss room is the same in every F7/M7 run. Measured from a recorded run (DEV → Record Storm):
+	// the pads are coloured glass squares at y 170 in the corners, the crushers are over the middle floor.
+	// A crusher only drops when someone stands on its pad; red doesn't crush. Saved spots with the same
+	// names (/qv spot save PURPLE ...) replace the built-in pad positions.
 
-	/** The crush pads, saved as spots with /qv spot save PURPLE (YELLOW, GREEN) while standing on each pad. */
-	static final String[] PADS = {"PURPLE", "YELLOW", "GREEN"};
+	static final String[] PADS = {"PURPLE", "YELLOW", "GREEN", "RED"};
+	private static final double[][] PAD_AT = {{113.1, 170, 93.5}, {33.9, 170, 93.5}, {33.5, 170, 12.9}, {113.5, 170, 12.9}};
+	/** Where Storm is when a crusher gets him (the middle of the floor under each crusher). */
+	private static final double[][] CRUSHER_AT = {{100.5, 175, 65.0}, {47.0, 175, 65.0}, {47.0, 175, 41.0}, {100.5, 175, 41.0}};
+	private static final double PAD_RADIUS = 5.5;
 
-	private static boolean padSaved(String pad) {
-		return QvConfig.get().leapSpots.containsKey(pad);
+	private static double[] padCenter(int i) {
+		QvConfig.Spot s = QvConfig.get().leapSpots.get(PADS[i]);
+		return s != null ? new double[]{s.x, s.y, s.z} : PAD_AT[i];
 	}
 
-	/** The saved pad closest to a position (within 20 blocks, height ignored), or null. */
-	static String padNear(double[] pos) {
+	private static double flat(double[] a, double[] b) {
+		double dx = a[0] - b[0], dz = a[2] - b[2];
+		return Math.sqrt(dx * dx + dz * dz);
+	}
+
+	/** Which crusher Storm is under (the closest, within 15 blocks), or null. */
+	static String crusherNear(double[] pos) {
 		if (pos == null) return null;
 		String best = null;
-		double bestD = 20;
-		for (String pad : PADS) {
-			QvConfig.Spot s = QvConfig.get().leapSpots.get(pad);
-			if (s == null) continue;
-			double dx = pos[0] - s.x, dz = pos[2] - s.z;
-			double dd = Math.sqrt(dx * dx + dz * dz);
+		double bestD = 15;
+		for (int i = 0; i < PADS.length; i++) {
+			double dd = flat(pos, CRUSHER_AT[i]);
 			if (dd < bestD) {
-				best = pad;
+				best = PADS[i];
 				bestD = dd;
 			}
 		}
 		return best;
 	}
 
-	/** Which pad you're standing on (within the spot's radius + 2), or null. */
-	private static String padOf(double[] pos) {
+	/** Which pad this position is on or right next to, or null. */
+	static String padOf(double[] pos) {
 		if (pos == null) return null;
-		for (String pad : PADS) {
-			QvConfig.Spot s = QvConfig.get().leapSpots.get(pad);
-			if (s != null && LeapSpots.dist(pos, s) <= s.r + 2) return pad;
+		for (int i = 0; i < PADS.length; i++) {
+			double[] c = padCenter(i);
+			if (flat(pos, c) <= PAD_RADIUS && Math.abs(pos[1] - c[1]) <= 4) return PADS[i];
 		}
 		return null;
 	}
 
-	/** Where Storm is (the Wither closest to a saved pad), or null if he can't be seen. */
+	/** Where Storm is (the Wither closest to a crusher), or null if he can't be seen. */
 	private static double[] stormPos() {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc == null || mc.level == null) return null;
@@ -1333,8 +1343,8 @@ public final class LeapHelper {
 		for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
 			if (!(e instanceof net.minecraft.world.entity.boss.wither.WitherBoss)) continue;
 			double[] p = {e.getX(), e.getY(), e.getZ()};
-			String pad = padNear(p);
-			double d = pad == null ? 1000 : LeapSpots.dist(p, QvConfig.get().leapSpots.get(pad));
+			double d = Double.MAX_VALUE;
+			for (double[] cr : CRUSHER_AT) d = Math.min(d, flat(p, cr));
 			if (d < bestD) {
 				best = p;
 				bestD = d;
@@ -1353,7 +1363,7 @@ public final class LeapHelper {
 	 *  - waits a moment for the crush line, to know where Storm got crushed
 	 *  - purple crush failed (1st crush at yellow): no leap, you run to green for the 2nd crush
 	 *  - you're already at the yellow pad: no leap
-	 *  - Smart Yellow Leap (needs the YELLOW spot): the Mage if he's at yellow (he leaps to the Tank there),
+	 *  - Smart Yellow Leap: the Mage if he's at yellow (he leaps to the Tank there),
 	 *    else the Tank if he's at yellow, else no leap
 	 */
 	static String testMyPad = null, testCrushPad = null; // offline tests: the pad you're on / where Storm got crushed
@@ -1387,7 +1397,7 @@ public final class LeapHelper {
 			return;
 		}
 		int target = rule("storm");
-		boolean smart = c.stormSmartLeap && padSaved("YELLOW") && (target == 5 || target == 3);
+		boolean smart = c.stormSmartLeap && (target == 5 || target == 3) && (testSink == null || testPos != null);
 		if (!smart) {
 			stormLowAt = 0;
 			leapTo(target, why);
@@ -1467,8 +1477,8 @@ public final class LeapHelper {
 					crushes == 2 && DungeonTracker.archerDead() ? ", archer is dead: waiting for Storm to die" : "")).withStyle(ChatFormatting.DARK_GRAY));
 		}
 		if (crushes == 1) {
-			crush1Pad = testSink != null ? testCrushPad : padNear(stormPos());
-			if (c.debugMessages) debug("Storm's 1st crush: " + (crush1Pad == null ? "pad unknown (save PURPLE/YELLOW/GREEN spots)" : "at " + crush1Pad));
+			crush1Pad = testSink != null ? testCrushPad : crusherNear(stormPos());
+			if (c.debugMessages) debug("Storm's 1st crush: " + (crush1Pad == null ? "crusher unknown (Storm not seen)" : "at " + crush1Pad));
 			if (purpleFailed()) {
 				fired.add("storm2"); // Mage: no leap to the yellow pad, you're crushing there already
 				if (c.stormPadAlert) com.qv.qvsmod.feature.Announcer.show(c.stormPadText, "Storm still needs a 2nd crush", 0xFFFF55, 1, 60);

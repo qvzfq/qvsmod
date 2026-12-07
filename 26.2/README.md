@@ -334,14 +334,13 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 
 ## Storm pads (F7 / M7)
 
-*DUNGEON → Storm Pads (F7/M7)*. First save the three pads once: stand on each pad and type `/qv spot save PURPLE`, `/qv spot save YELLOW` and `/qv spot save GREEN`.
+*DUNGEON → Storm Pads (F7/M7)*. The mod knows where the pads and crushers are (the boss room is the same in every run), so there's nothing to set up. If a pad is ever detected wrong, stand on it and type `/qv spot save PURPLE` (or YELLOW, GREEN, RED) to override it.
 
 - Storm has four pads: purple, yellow, green and red (red doesn't crush). Storm has to be under a crusher (purple, yellow or green) while a player stands on that pad.
 - When Storm gets crushed the first time, it checks which pad he was crushed at.
 - **Purple failed** (his 1st crush was at **yellow**): no Storm leap for the Archer or Mage, because you run to green for the 2nd crush. A title says *PURPLE FAILED: CRUSH GREEN*, and *Tell Party* can send a party message so the Tank knows Storm still needs a 2nd crush.
 - **Already at yellow**: if you're standing on the yellow pad, the Storm leaps don't happen (Archer's Storm Low, Mage's Storm Leap 2).
-- **Smart Yellow Leap** (Archer, Storm Low, needs the YELLOW spot): leaps to the **Mage** if he's at yellow; if he isn't there within *Wait For Mage* (1.5 s), to the **Tank** if he's at yellow; if nobody is at yellow, no leap.
-- Without saved pads everything works like before.
+- **Smart Yellow Leap** (Archer, Storm Low): leaps to the **Mage** if he's at yellow; if he isn't there within *Wait For Mage* (1.5 s), to the **Tank** if he's at yellow; if nobody is at yellow, no leap.
 
 ## Mask pops
 
