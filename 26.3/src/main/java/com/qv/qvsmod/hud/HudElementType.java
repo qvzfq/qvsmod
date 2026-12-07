@@ -20,7 +20,8 @@ public enum HudElementType {
 	STORM_TIMER("stormtimer", "Storm Tick Timer", true, 0.42f, 0.36f),
 	LEAP_CUE("leapcue", "Leap Cue", true, 0.30f, 0.30f, 1.25f),
 	MASKS("masks", "Mask Timers", true, 0.005f, 0.42f),
-	MASK_INVULN("maskinvuln", "Invincibility Timer", true, 0.44f, 0.62f, 1.5f);
+	MASK_INVULN("maskinvuln", "Invincibility Timer", true, 0.44f, 0.62f, 1.5f),
+	BLOOD("blood", "Blood Camp", true, 0.42f, 0.30f, 1.25f);
 
 	public final String id;
 	public final String displayName;

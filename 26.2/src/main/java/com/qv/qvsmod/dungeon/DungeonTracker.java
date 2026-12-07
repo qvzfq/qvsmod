@@ -205,6 +205,7 @@ public final class DungeonTracker {
 
 		if (line.startsWith("[BOSS] The Watcher:")) {
 			mark(Mark.BLOOD_OPEN);
+			com.qv.qvsmod.feature.BloodCamp.onChat(line);
 			if (line.contains("You have proven yourself. You may pass.")) mark(Mark.WATCHER_CLEAR);
 		} else if (line.startsWith("[BOSS] ")) {
 			if (floor.isEmpty()) floor = floorFromBoss(line);
@@ -1031,6 +1032,25 @@ public final class DungeonTracker {
 		return new long[]{real, Math.min(real, (b.tick - a.tick) * 50)};
 	}
 
+	/** The floor of this run ("M7", "F5"...), or "" if not known yet. */
+	public static String floorName() {
+		return floor;
+	}
+
+	/** Real time (ms) when a mark happened this run, or null. */
+	public static Long markReal(Mark m) {
+		Stamp s = MARKS.get(m);
+		return s == null ? null : s.real;
+	}
+
+	/** {realMs, serverMs} since a mark (server time never ahead of your clock), or null if it hasn't happened. */
+	public static long[] since(Mark m) {
+		Stamp a = MARKS.get(m);
+		if (a == null) return null;
+		long real = System.currentTimeMillis() - a.real;
+		return new long[]{real, Math.min(real, (ServerTicks.ticks() - a.tick) * 50)};
+	}
+
 	/** Live {realMs, tickMs} for a split that has started but not finished, or null. */
 	private static long[] running(SplitDef d) {
 		Stamp a = MARKS.get(d.from);
@@ -1067,6 +1087,11 @@ public final class DungeonTracker {
 	}
 
 	private static Long possibleTotal(boolean finalRun) {
+		return possibleTotal(finalRun, false);
+	}
+
+	/** real = count the finished and running splits in real (IRL) time instead of server tick time. */
+	private static Long possibleTotal(boolean finalRun, boolean real) {
 		long sum = 0, clear = 0;
 		boolean any = false;
 		boolean targets = QvConfig.get().possibleFromTargets && isFloor7();
@@ -1076,7 +1101,7 @@ public final class DungeonTracker {
 			long add;
 			long[] t = duration(d);
 			if (t != null) {
-				long cur = t[1] > 0 ? t[1] : t[0];
+				long cur = real || t[1] <= 0 ? t[0] : t[1];
 				// during a run a finished split is final; at the end take the faster of yours and the target
 				add = (targets && !finalRun) || best == null ? cur : Math.min(cur, best);
 				any = true;
@@ -1084,7 +1109,7 @@ public final class DungeonTracker {
 				if (finalRun) return null;
 				long[] r = running(d);
 				if (best == null) return null;
-				add = r == null ? best : Math.max(r[1], best);
+				add = r == null ? best : Math.max(real ? r[0] : r[1], best);
 			}
 			if (d.floorRule == 0) clear += add; else sum += add;
 		}
@@ -1094,7 +1119,7 @@ public final class DungeonTracker {
 			if (be != null) {
 				long[] t = duration(splitNamed("Boss Entry"));
 				if (t == null) clear = Math.max(clear, be);
-				else if (finalRun) clear = Math.max(clear, Math.min(t[1] > 0 ? t[1] : t[0], be));
+				else if (finalRun) clear = Math.max(clear, Math.min(real || t[1] <= 0 ? t[0] : t[1], be));
 			}
 		}
 		sum += clear;
@@ -1268,7 +1293,11 @@ public final class DungeonTracker {
 		if (sp("Total")) out.add(splitLine("Total", 0xFFFF55, totalReal, totalTick, tickOk, ended ? SplitBests.get(floor, "Total") : null, !ended));
 		if (tickOk && sp("Lag Lost")) out.add(Component.literal("Lag Lost: " + lagText(totalReal - totalTick)).withStyle(ChatFormatting.RED));
 		Long possible = sp("Possible") ? possibleTotal(ended) : null;
-		if (possible != null) out.add(Component.literal("Possible: " + fmt(possible)).withStyle(ChatFormatting.AQUA));
+		if (possible != null) {
+			// IRL time (the lag you've had counts), then (server tick time) like the other splits
+			Long possibleReal = possibleTotal(ended, true);
+			out.add(splitLine("Possible", 0x55FFFF, possibleReal == null ? possible : possibleReal, possible, tickOk, null, true));
+		}
 		return out;
 	}
 

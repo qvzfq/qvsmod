@@ -157,7 +157,7 @@ Each line reads **`real time (server tick time)  +diff`**:
 - **Real time** is the time on your clock.
 - **Server tick time** counts the server's ticks, so Hypixel's lag doesn't count. The gap between the two is **lag lost**: time the *server's* lag cost you (not your own lag). It's read from the server's own tick counter, so it can never be higher than real time.
 - **+diff**, on the right, compares the split with your best ever. A red `+1.20` means you were 1.20 s slower. `PB` means a new best.
-- **Possible** is the fastest the run can still be. On F7 / M7 it uses fixed **target times** (what's humanly possible), not your PB: during the run, splits you've finished count as they were and the rest count at their target; at the end, each split counts at whichever was faster, yours or the target. The clear part never goes below the Boss Entry target. If your best on a split is faster than its target, your best is used for that split instead, so beating 3:35 moves Possible down to your new times. On other floors (or with *Target Times* off) it uses your best splits instead.
+- **Possible** is the fastest the run can still be. On F7 / M7 it uses fixed **target times** (what's humanly possible), not your PB: during the run, splits you've finished count as they were and the rest count at their target; at the end, each split counts at whichever was faster, yours or the target. The clear part never goes below the Boss Entry target. If your best on a split is faster than its target, your best is used for that split instead, so beating 3:35 moves Possible down to your new times. On other floors (or with *Target Times* off) it uses your best splits instead. Like the other splits it shows two times: **IRL time** first (the lag you've had so far counts), then the **server tick time** in brackets.
 
 ### Target times
 
@@ -322,6 +322,25 @@ The boss deaths use the same signals as NoammAddons' F7 titles ("Maxor Dead!", "
 **Hide Players** (*DUNGEON → Hide Players*): don't draw other players within *Within* blocks of you (default 2), and/or everyone for *For* seconds after you leap (default 1 s, from "You have teleported to …"). Only real players: Hypixel's player-shaped mobs still show. *Only In Dungeons* is on by default.
 
 **Boss Sound Volumes** (*DUNGEON → Boss Sound Volumes*, click to open): a volume slider for each kind of boss sound: *Withers*, *Wither Death*, *Lightning*, *Explosions*, *Fireballs & Skulls* and *Dragons*, each with a *Test* button. 0% = silent, 100% = normal, 200% = twice as loud. It's always active (at 100% nothing changes). *Only In Boss* (on by default) leaves these sounds alone outside the F7/M7 boss.
+
+## Blood camp
+
+*DUNGEON → Blood Camp* (on by default). Mostly for the Mage who camps blood:
+
+- **Kill timer**: the Watcher spawns his first mobs, then *moves* a fixed time after the blood opens (F7/M7: 21 s, other floors 23.5–29 s). Before that, killing his mobs doesn't help. The **Blood Camp** HUD element counts down (`Kill Mobs In: 8.4s`) and a **KILL MOBS** title shows when it's time. *Move Time Offset* moves it earlier or later if it's off for you, and *Only As Mage* shows it only when you play Mage.
+- **Blood done**: a title and a chat line (`Blood done in 31.2s (fast, usually 33.0s)`) when the Watcher has spawned all his mobs ("That will be enough for now."). *Blood Done When* can switch it to when the blood is cleared. There's also a sound and an optional party message.
+- **Fast or slow Watcher**: it remembers how long the Watcher took on your last 20 runs of each floor. After 3 runs it tells you if this one was fast, normal or slow (*Fast/Slow Margin*, default 2 s).
+- In texts, `{time}` is how long the Watcher took and `{speed}` is fast / normal / slow. *Test* shows the blood done alert. Move the countdown with `/qv hud blood camp`.
+
+## Storm pads (M7)
+
+*DUNGEON → Storm Pads (M7)*. First save the three pads once: stand on each pad and type `/qv spot save PURPLE`, `/qv spot save YELLOW` and `/qv spot save GREEN`.
+
+- When Storm gets crushed the first time, it checks which pad he was crushed at.
+- **Purple failed** (his 1st crush was at **yellow**): no Storm leap for the Archer or Mage, because you run to green for the 2nd crush. A title says *PURPLE FAILED: CRUSH GREEN*, and *Tell Party* can send a party message so the Tank knows Storm still needs a 2nd crush.
+- **Already at yellow**: if you're standing on the yellow pad, the Storm leaps don't happen (Archer's Storm Low, Mage's Storm Leap 2).
+- **Smart Yellow Leap** (Archer, Storm Low, needs the YELLOW spot): leaps to the **Mage** if he's at yellow; if he isn't there within *Wait For Mage* (1.5 s), to the **Tank** if he's at yellow; if nobody is at yellow, no leap.
+- Without saved pads everything works like before.
 
 ## Mask pops
 

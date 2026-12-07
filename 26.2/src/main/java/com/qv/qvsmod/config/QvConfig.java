@@ -120,6 +120,31 @@ public class QvConfig {
 	public int leapClickDelay = 0;        // extra ticks to wait once the leap menu has its player heads
 	public boolean clickDelayRaised = false;
 	public boolean clickDelayLowered = false;
+	// Storm pads (M7): PURPLE / YELLOW / GREEN spots
+	public boolean stormSmartLeap = true;    // Archer Storm Low: Mage if at yellow, else Tank if at yellow, else no leap
+	public double stormWaitMage = 1.5;       // seconds to wait for the Mage to reach yellow
+	public boolean stormPadAlert = true;     // title when the 1st crush was at yellow (purple failed)
+	public String stormPadText = "PURPLE FAILED: CRUSH GREEN";
+	public boolean stormPadParty = false;
+	public String stormPadPartyText = "Storm only crushed once (yellow)! 1 more crush at GREEN";
+	// Blood camp
+	public boolean bloodCamp = true;
+	public boolean bloodOnlyMage = false;    // kill timer + title only as Mage
+	public boolean bloodKillTitle = true;
+	public String bloodKillText = "KILL MOBS";
+	public double bloodMoveOffset = 0.0;     // seconds added to the Watcher move time
+	public int bloodDoneOn = 0;              // 0 = all mobs spawned, 1 = blood cleared
+	public boolean bloodDoneTitle = true;
+	public String bloodDoneText = "BLOOD DONE";
+	public boolean bloodDoneChat = true;
+	public String bloodDoneChatText = "Blood done in {time}";
+	public boolean bloodDoneParty = false;
+	public String bloodDonePartyText = "Blood done! ({time})";
+	public boolean bloodSound = true;
+	public int bloodSoundId = 1;
+	public int bloodVolume = 60;
+	public double bloodFastMargin = 2.0;     // seconds faster/slower than your average to count as fast/slow
+	public java.util.Map<String, java.util.List<Long>> bloodTimes = new java.util.HashMap<>();
 	public double crushHealerDelay = 1.0; // Storm: seconds after his 2nd crush to do the Storm Dies leap
 	public java.util.Map<String, Integer> classLeaps = new java.util.LinkedHashMap<>(); // per-class leaps, see LeapRules
 	public int s1TermsEach = 2;           // section 1: terminals the Archer and the Tank each do

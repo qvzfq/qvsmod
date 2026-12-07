@@ -461,6 +461,31 @@ public class ClickGui extends Screen {
 						new SSlider("Delay", 0, 2, 0.1, () -> c.springDelay, v -> c.springDelay = v, "%.1fs"),
 						new SSlider("Retry After", 0.5, 5, 0.1, () -> c.springRetry, v -> c.springRetry = v, "%.1fs"),
 						new SAction("Test Now", com.qv.qvsmod.feature.SpringBoots::test)));
+		dungeon.modules.add(new Module("Blood Camp", "Blood room helper (mostly for the Mage camping blood). Kill timer: the Watcher moves a set time after the blood opens (F7/M7: 21 s); before that killing his mobs doesn't help, so the HUD counts down and a KILL MOBS title shows when it's time. Blood done: a title + chat line when the Watcher has spawned all his mobs (or when blood is cleared), with how long it took and whether the Watcher was fast, normal or slow compared with your last runs on that floor. Move the countdown with /qv hud (Blood Camp). In texts, {time} = how long the Watcher took, {speed} = fast / normal / slow.")
+				.toggle(() -> c.bloodCamp, v -> c.bloodCamp = v)
+				.with(new SToggle("Kill Mobs Title", () -> c.bloodKillTitle, v -> c.bloodKillTitle = v),
+						new SText("Kill Mobs Text", 40, () -> c.bloodKillText, v -> c.bloodKillText = v),
+						new SSlider("Move Time Offset", -3, 3, 0.1, () -> c.bloodMoveOffset, v -> c.bloodMoveOffset = v, "%+.1fs"),
+						new SToggle("Only As Mage", () -> c.bloodOnlyMage, v -> c.bloodOnlyMage = v),
+						new SCycle("Blood Done When", new String[]{"All Mobs Spawned", "Blood Cleared"}, () -> c.bloodDoneOn, v -> c.bloodDoneOn = v),
+						new SToggle("Blood Done Title", () -> c.bloodDoneTitle, v -> c.bloodDoneTitle = v),
+						new SText("Title Text", 40, () -> c.bloodDoneText, v -> c.bloodDoneText = v),
+						new SToggle("Chat Line", () -> c.bloodDoneChat, v -> c.bloodDoneChat = v),
+						new SText("Chat Text", 60, () -> c.bloodDoneChatText, v -> c.bloodDoneChatText = v),
+						new SToggle("Tell Party", () -> c.bloodDoneParty, v -> c.bloodDoneParty = v),
+						new SText("Party Message", 100, () -> c.bloodDonePartyText, v -> c.bloodDonePartyText = v),
+						new SToggle("Sound", () -> c.bloodSound, v -> c.bloodSound = v),
+						sound("Sound Type", () -> c.bloodSoundId, v -> c.bloodSoundId = v, 1.0f, () -> c.bloodVolume),
+						new SSlider("Volume", 0, 100, 5, () -> c.bloodVolume, v -> c.bloodVolume = (int) v, "%.0f%%"),
+						new SSlider("Fast/Slow Margin", 0.5, 10, 0.5, () -> c.bloodFastMargin, v -> c.bloodFastMargin = v, "%.1fs"),
+						new SAction("Test", com.qv.qvsmod.feature.BloodCamp::test)));
+		dungeon.modules.add(new Module("Storm Pads (M7)", "Checks where Storm gets crushed. Save the pads once: stand on each and type /qv spot save PURPLE (then YELLOW and GREEN). If his 1st crush happens at YELLOW (the purple crush failed), there's no Storm leap for the Archer and Mage (you run to green for the 2nd crush) and you get a title (and a party message if you want, so the Tank knows Storm still needs a 2nd crush). If you're already at the yellow pad, Storm leaps don't happen. Smart Yellow Leap (Archer, Storm Low): leaps to the Mage if he's at yellow, else to the Tank if he's at yellow, else no leap.")
+				.with(new SToggle("Smart Yellow Leap", () -> c.stormSmartLeap, v -> c.stormSmartLeap = v),
+						new SSlider("Wait For Mage", 0, 3, 0.1, () -> c.stormWaitMage, v -> c.stormWaitMage = v, "%.1fs"),
+						new SToggle("Purple Failed Title", () -> c.stormPadAlert, v -> c.stormPadAlert = v),
+						new SText("Title Text", 40, () -> c.stormPadText, v -> c.stormPadText = v),
+						new SToggle("Tell Party", () -> c.stormPadParty, v -> c.stormPadParty = v),
+						new SText("Party Message", 100, () -> c.stormPadPartyText, v -> c.stormPadPartyText = v)));
 		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
 				.toggle(() -> c.maskPops, v -> c.maskPops = v)
 				.with(new SCycle("On Pop", new String[]{"Totem Animation", "Text Only", "Totem + Text", "Nothing"}, () -> c.maskPopEffect, v -> c.maskPopEffect = v),

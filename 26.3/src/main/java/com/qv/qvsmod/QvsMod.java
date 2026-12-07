@@ -70,6 +70,7 @@ public class QvsMod implements ClientModInitializer {
 		com.qv.qvsmod.util.UpdateChecker.tick(mc);
 		com.qv.qvsmod.feature.MaskPops.tick();
 		com.qv.qvsmod.feature.SpringBoots.tick();
+		com.qv.qvsmod.feature.BloodCamp.tick();
 		Msg.tick();
 		PingTracker.tick(mc);
 		Timers.tick(mc);

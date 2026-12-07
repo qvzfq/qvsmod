@@ -21,7 +21,7 @@ public final class LeapSpots {
 	private LeapSpots() {}
 
 	/** The usual names, suggested by the command. */
-	public static final String[] SUGGESTED = {"SS", "EE2", "EE3", "OUTCORE", "INCORE", "EE4", "P2", "STORM", "NECRON"};
+	public static final String[] SUGGESTED = {"SS", "EE2", "EE3", "OUTCORE", "INCORE", "EE4", "P2", "STORM", "NECRON", "PURPLE", "YELLOW", "GREEN"};
 
 	/** Where a section leap normally takes you (fired key -> spot name). */
 	static String spotFor(String key) {

@@ -239,6 +239,7 @@ public final class HudManager {
 			case SPLITS -> out.addAll(DungeonTracker.splitLines(preview));
 			case SCORE -> out.addAll(DungeonTracker.scoreLines(preview));
 			case STORM_TIMER -> out.addAll(com.qv.qvsmod.dungeon.LeapHelper.stormLines(preview, HudColors.label(styling), HudColors.value(styling)));
+			case BLOOD -> out.addAll(com.qv.qvsmod.feature.BloodCamp.lines(preview, HudColors.label(styling), HudColors.value(styling)));
 			case SPOTIFY, LEDGE, ALERTS, LEAP_CUE, MASKS, MASK_INVULN -> {
 			}
 			case TIMERS -> {

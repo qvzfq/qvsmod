@@ -50,6 +50,8 @@ public final class LeapHelper {
 	// Storm getting crushed by a pillar ("[BOSS] Storm: Oof" / "Ouch, that hurt!")
 	private static int crushes = 0;
 	private static long crushReal = 0, crushTick = 0;
+	private static String crush1Pad = null;       // where Storm got crushed the 1st time (PURPLE / YELLOW / GREEN), if known
+	private static long stormLowAt = 0;            // Archer: Storm went low, the leap is being decided
 	// terminals
 	private static String ee3 = "";              // class doing early enter 3 ("Tank" / "Healer")
 	private static boolean ee3FromLever = false;
@@ -67,6 +69,8 @@ public final class LeapHelper {
 		crushes = 0;
 		crushReal = 0;
 		crushTick = 0;
+		crush1Pad = null;
+		stormLowAt = 0;
 		hadCrystal = false;
 		lastCrystalAt = 0;
 		crystals = 0;
@@ -808,7 +812,8 @@ public final class LeapHelper {
 		float at = LeapRules.get("Archer.stormAt") / 100f;
 		if (fill > at + 0.03f) stormHigh = true;
 		else if (stormHigh && fill <= at && fill > 0.001f && fired.add("stormlow")) {
-			leapTo(rule("storm"), "Storm at " + Math.round(fill * 100) + "%");
+			stormLowAt = System.currentTimeMillis(); // decided in stormLowTick (needs to know where Storm got crushed)
+			debug("Storm at " + Math.round(fill * 100) + "%");
 		}
 	}
 
@@ -1277,6 +1282,128 @@ public final class LeapHelper {
 		doorTick();
 		crystalTick();
 		stormCues();
+		stormLowTick();
+	}
+
+	// ---------------------------------------------------------------- Storm pads (M7)
+
+	/** The crush pads, saved as spots with /qv spot save PURPLE (YELLOW, GREEN) while standing on each pad. */
+	static final String[] PADS = {"PURPLE", "YELLOW", "GREEN"};
+
+	private static boolean padSaved(String pad) {
+		return QvConfig.get().leapSpots.containsKey(pad);
+	}
+
+	/** The saved pad closest to a position (within 20 blocks, height ignored), or null. */
+	static String padNear(double[] pos) {
+		if (pos == null) return null;
+		String best = null;
+		double bestD = 20;
+		for (String pad : PADS) {
+			QvConfig.Spot s = QvConfig.get().leapSpots.get(pad);
+			if (s == null) continue;
+			double dx = pos[0] - s.x, dz = pos[2] - s.z;
+			double dd = Math.sqrt(dx * dx + dz * dz);
+			if (dd < bestD) {
+				best = pad;
+				bestD = dd;
+			}
+		}
+		return best;
+	}
+
+	/** Which pad you're standing on (within the spot's radius + 2), or null. */
+	private static String padOf(double[] pos) {
+		if (pos == null) return null;
+		for (String pad : PADS) {
+			QvConfig.Spot s = QvConfig.get().leapSpots.get(pad);
+			if (s != null && LeapSpots.dist(pos, s) <= s.r + 2) return pad;
+		}
+		return null;
+	}
+
+	/** Where Storm is (the Wither closest to a saved pad), or null if he can't be seen. */
+	private static double[] stormPos() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc == null || mc.level == null) return null;
+		double[] best = null;
+		double bestD = Double.MAX_VALUE;
+		for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+			if (!(e instanceof net.minecraft.world.entity.boss.wither.WitherBoss)) continue;
+			double[] p = {e.getX(), e.getY(), e.getZ()};
+			String pad = padNear(p);
+			double d = pad == null ? 1000 : LeapSpots.dist(p, QvConfig.get().leapSpots.get(pad));
+			if (d < bestD) {
+				best = p;
+				bestD = d;
+			}
+		}
+		return best;
+	}
+
+	/** Purple crush failed: Storm's 1st crush happened at the yellow pad, so he still needs a 2nd (green). */
+	private static boolean purpleFailed() {
+		return "YELLOW".equals(crush1Pad);
+	}
+
+	/**
+	 * Archer, Storm low (his health went down to Storm At): who to leap to.
+	 *  - waits a moment for the crush line, to know where Storm got crushed
+	 *  - purple crush failed (1st crush at yellow): no leap, you run to green for the 2nd crush
+	 *  - you're already at the yellow pad: no leap
+	 *  - Smart Yellow Leap (needs the YELLOW spot): the Mage if he's at yellow (he leaps to the Tank there),
+	 *    else the Tank if he's at yellow, else no leap
+	 */
+	static String testMyPad = null, testCrushPad = null; // offline tests: the pad you're on / where Storm got crushed
+
+	/** The pad you're standing on, or null. */
+	private static String myPad() {
+		if (testSink != null) return testMyPad;
+		return padOf(LeapSpots.me());
+	}
+
+	/** Offline tests: Storm got crushed once at this pad. */
+	static void testCrush(String pad) {
+		crushes = 1;
+		crush1Pad = pad;
+	}
+
+	static void stormLowTick() {
+		if (stormLowAt == 0) return;
+		QvConfig c = QvConfig.get();
+		long age = System.currentTimeMillis() - stormLowAt;
+		if (crushes == 0 && age < 700 && testSink == null) return;
+		String why = "Storm low";
+		if (purpleFailed()) {
+			stormLowAt = 0;
+			debug(why + ": Storm's 1st crush was at YELLOW (purple failed), no leap: go to GREEN for the 2nd crush");
+			return;
+		}
+		if ("YELLOW".equals(myPad())) {
+			stormLowAt = 0;
+			debug(why + ": you're already at the yellow pad, no leap");
+			return;
+		}
+		int target = rule("storm");
+		boolean smart = c.stormSmartLeap && padSaved("YELLOW") && (target == 5 || target == 3);
+		if (!smart) {
+			stormLowAt = 0;
+			leapTo(target, why);
+			return;
+		}
+		String mage = Party.nameOf("Mage"), tank = Party.nameOf("Tank");
+		if (mage != null && !Party.isDead(mage) && "YELLOW".equals(padOf(posOf(mage)))) {
+			stormLowAt = 0;
+			leapTo(5, why + " (Mage is at yellow)");
+			return;
+		}
+		if (age < Math.round(c.stormWaitMage * 1000)) return; // give the Mage time to get there
+		stormLowAt = 0;
+		if (tank != null && !Party.isDead(tank) && "YELLOW".equals(padOf(posOf(tank)))) {
+			leapTo(3, why + " (Mage isn't at yellow, the Tank is)");
+			return;
+		}
+		debug(why + ": nobody is at the yellow pad, no leap");
 	}
 
 	/** Right when a server tick is counted, so the Storm leaps fire on the exact tick (not up to 50 ms later). */
@@ -1298,7 +1425,10 @@ public final class LeapHelper {
 		Long ms = DungeonTracker.stormTickMs();
 		if (ms == null || !cl.equals("Mage")) return;
 		if (c.storm1LeapTo > 0 && storm1LeftMs(ms) <= 0 && fired.add("storm1")) leapTo(c.storm1LeapTo, "Storm leap 1");
-		if (c.storm2LeapTo > 0 && ms >= c.cueStorm2 * 1000 && fired.add("storm2")) leapTo(c.storm2LeapTo, "Storm leap 2 (time)");
+		if (c.storm2LeapTo > 0 && ms >= c.cueStorm2 * 1000 && fired.add("storm2")) {
+			if ("YELLOW".equals(myPad())) debug("Storm leap 2: you're already at the yellow pad, no leap");
+			else leapTo(c.storm2LeapTo, "Storm leap 2 (time)");
+		}
 		if (crushes >= 2 && !stormDead && !DungeonTracker.archerDead()
 				&& sinceMs(crushReal, crushTick) >= Math.round(c.crushHealerDelay * 1000) && fired.add("stormdead")) {
 			leapTo(c.stormDeadLeapTo, c.crushHealerDelay + "s after Storm's 2nd crush");
@@ -1333,7 +1463,19 @@ public final class LeapHelper {
 			Msg.info(Component.literal(String.format(Locale.US, "[debug] Storm crushed (%d) at %.2fs%s", crushes, ms == null ? 0 : ms / 1000.0,
 					crushes == 2 && DungeonTracker.archerDead() ? ", archer is dead: waiting for Storm to die" : "")).withStyle(ChatFormatting.DARK_GRAY));
 		}
-		if (crushes == 1 && bossOn() && mage() && c.storm2LeapTo > 0 && fired.add("storm2")) leapTo(c.storm2LeapTo, "Storm crushed");
+		if (crushes == 1) {
+			crush1Pad = testSink != null ? testCrushPad : padNear(stormPos());
+			if (c.debugMessages) debug("Storm's 1st crush: " + (crush1Pad == null ? "pad unknown (save PURPLE/YELLOW/GREEN spots)" : "at " + crush1Pad));
+			if (purpleFailed()) {
+				fired.add("storm2"); // Mage: no leap to the yellow pad, you're crushing there already
+				if (c.stormPadAlert) com.qv.qvsmod.feature.Announcer.show(c.stormPadText, "Storm still needs a 2nd crush", 0xFFFF55, 1, 60);
+				if (c.stormPadParty && !c.stormPadPartyText.isBlank()) Msg.partyChat(c.stormPadPartyText);
+			}
+		}
+		if (crushes == 1 && bossOn() && mage() && c.storm2LeapTo > 0 && fired.add("storm2")) {
+			if ("YELLOW".equals(myPad())) debug("Storm crushed: you're already at the yellow pad, no leap");
+			else leapTo(c.storm2LeapTo, "Storm crushed");
+		}
 		if (crushes == 2 && bossOn() && cls().equals("Tank") && fired.add("crush2")) leapTo(rule("crush2"), "Storm crushed a 2nd time");
 		stormCues();
 	}
