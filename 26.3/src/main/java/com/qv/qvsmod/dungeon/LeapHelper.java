@@ -1412,11 +1412,20 @@ public final class LeapHelper {
 
 	private static boolean purpleLate = false; // Archer: the purple crush didn't happen in time
 
-	/** Who's at the yellow pad: a player within 3 blocks of the yellow glass. */
-	private static boolean atYellow(String name) {
-		if (name == null || Party.isDead(name)) return false;
+	/**
+	 * Is this player at the yellow pad (within 3 blocks of the yellow glass)? 1 = yes, 0 = no (seen somewhere
+	 * else, dead or not in the party), -1 = can't tell: your game doesn't show him. The yellow pad is about 80
+	 * blocks from purple, past how far players are sent to you, so from purple someone there is usually unseen.
+	 */
+	private static int atYellow(String name) {
+		if (name == null || Party.isDead(name)) return 0;
 		double[] p = posOf(name);
-		return p != null && inBox(p, PAD_BOX[1], 3.0) && p[1] > 165 && p[1] < 176;
+		if (p == null) return -1;
+		return inBox(p, PAD_BOX[1], 3.0) && p[1] > 165 && p[1] < 176 ? 1 : 0;
+	}
+
+	private static String seenAt(int y) {
+		return y == 1 ? "at yellow" : y == -1 ? "too far to see (likely at yellow)" : "not at yellow";
 	}
 
 	/**
@@ -1425,8 +1434,10 @@ public final class LeapHelper {
 	 * Leap 2 Time with no crush: purple failed, the Mage has gone to yellow). Then:
 	 *  - purple failed and he got crushed at yellow anyway: no leap (go to green for the 2nd crush)
 	 *  - you're already at yellow: no leap
-	 *  - the Mage is at yellow (he leaped to the Tank): leap to the Mage, the moment he's there
-	 *  - he isn't there within Wait For Mage: the Tank if he's at yellow, else no leap (you walk)
+	 *  - the Mage is at yellow (he leaped to the Tank), or too far away to see (from purple, the yellow pad is
+	 *    out of sight): leap to the Mage, the moment he's there
+	 *  - he's seen somewhere else for all of Wait For Mage: the Tank if he's at yellow or too far to see,
+	 *    else no leap (you walk)
 	 * His health bar going down to Storm At only counts once he's really crushed (crush line, or held
 	 * still under a crusher), since the bar can show 45% while he still moves and his skulls still hit.
 	 */
@@ -1484,18 +1495,20 @@ public final class LeapHelper {
 			if (!purpleLate) leapTo(target, why);
 			return;
 		}
-		if (atYellow(Party.nameOf("Mage"))) {
+		int mage = atYellow(Party.nameOf("Mage"));
+		if (mage != 0) {
 			stormLowAt = 0;
-			leapTo(5, why + " (the Mage is at yellow)");
+			leapTo(5, why + " (the Mage is " + seenAt(mage) + ")");
 			return;
 		}
 		if (age < Math.round(c.stormWaitMage * 1000)) return; // the Mage may still be on his way (his leap to the Tank)
 		stormLowAt = 0;
-		if (atYellow(Party.nameOf("Tank"))) {
-			leapTo(3, why + " (the Mage isn't at yellow, the Tank is)");
+		int tank = atYellow(Party.nameOf("Tank"));
+		if (tank != 0) {
+			leapTo(3, why + " (the Mage isn't at yellow, the Tank is " + seenAt(tank) + ")");
 			return;
 		}
-		debug(why + ": nobody is at the yellow pad, no leap (walk)");
+		debug(why + ": the Mage and the Tank are both seen away from the yellow pad (or dead), no leap (walk)");
 	}
 
 	/** Right when a server tick is counted, so the Storm leaps fire on the exact tick (not up to 50 ms later). */
