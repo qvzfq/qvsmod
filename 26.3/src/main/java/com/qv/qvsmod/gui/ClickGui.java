@@ -509,15 +509,27 @@ public class ClickGui extends Screen {
 						new SSlider("Volume", 0, 100, 5, () -> c.bloodVolume, v -> c.bloodVolume = (int) v, "%.0f%%"),
 						new SSlider("Fast/Slow Margin", 0.5, 10, 0.5, () -> c.bloodFastMargin, v -> c.bloodFastMargin = v, "%.1fs"),
 						new SAction("Test", com.qv.qvsmod.feature.BloodCamp::test)));
-		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
+		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item; Custom File plays your own .wav from config/qvsmod/sounds, and the Phoenix can have its own), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
 				.toggle(() -> c.maskPops, v -> c.maskPops = v)
 				.with(new SCycle("On Pop", new String[]{"Totem Animation", "Text Only", "Totem + Text", "Nothing"}, () -> c.maskPopEffect, v -> c.maskPopEffect = v),
 						new SCycle("Animation Item", new String[]{"Totem", "The Mask Itself", "Custom Item"}, () -> c.maskPopItem, v -> c.maskPopItem = v),
 						new SText("Custom Item", 40, () -> c.maskPopItemId, v -> c.maskPopItemId = v),
 						new SToggle("Pop Sound", () -> c.maskPopSound, v -> c.maskPopSound = v),
-						sound("Sound", () -> c.maskPopSoundId, v -> c.maskPopSoundId = v, 1.0f, () -> c.maskPopVolume),
+						soundFile("Sound", () -> c.maskPopSoundId, v -> c.maskPopSoundId = v, () -> c.maskPopVolume, () -> c.maskPopSoundFile),
+						new SText("Sound File", 60, () -> c.maskPopSoundFile, v -> c.maskPopSoundFile = v),
 						new SSlider("Sound Volume", 0, 100, 5, () -> c.maskPopVolume, v -> c.maskPopVolume = (int) v, "%.0f%%"),
-						testSound(() -> c.maskPopSoundId, 1.0f, () -> c.maskPopVolume),
+						new SAction("Test Sound", () -> com.qv.qvsmod.feature.Announcer.play(c.maskPopSoundId, 1.0f, c.maskPopVolume, c.maskPopSoundFile)),
+						new SToggle("Phoenix: Own Sound", () -> c.maskPhoenixOwnSound, v -> c.maskPhoenixOwnSound = v),
+						soundFile("Phoenix Sound", () -> c.maskPhoenixSoundId, v -> c.maskPhoenixSoundId = v, () -> c.maskPhoenixVolume, () -> c.maskPhoenixSoundFile),
+						new SText("Phoenix Sound File", 60, () -> c.maskPhoenixSoundFile, v -> c.maskPhoenixSoundFile = v),
+						new SSlider("Phoenix Volume", 0, 100, 5, () -> c.maskPhoenixVolume, v -> c.maskPhoenixVolume = (int) v, "%.0f%%"),
+						new SAction("Test Phoenix Sound", () -> com.qv.qvsmod.feature.Announcer.play(c.maskPhoenixSoundId, 1.0f, c.maskPhoenixVolume, c.maskPhoenixSoundFile)),
+						new SAction("Open Sounds Folder", () -> {
+							try {
+								com.mojang.blaze3d.Blaze3D.openPath(com.qv.qvsmod.feature.CustomSound.folder());
+							} catch (Throwable ignored) {
+							}
+						}),
 						new SText("Pop Text", 60, () -> c.maskPopText, v -> c.maskPopText = v),
 						new SToggle("Chat Line", () -> c.maskPopChat, v -> c.maskPopChat = v),
 						new SToggle("Tell Party", () -> c.maskPopParty, v -> c.maskPopParty = v),
@@ -1116,6 +1128,14 @@ public class ClickGui extends Screen {
 		return new SCycle(name, com.qv.qvsmod.feature.Announcer.SOUND_NAMES, get, v -> {
 			set.accept(v);
 			com.qv.qvsmod.feature.Announcer.play(v, pitch, vol.getAsInt());
+		});
+	}
+
+	/** A sound picker with "Custom File" at the end (your own .wav, named in the file field next to it). */
+	private static SCycle soundFile(String name, IntSupplier get, IntConsumer set, IntSupplier vol, java.util.function.Supplier<String> file) {
+		return new SCycle(name, com.qv.qvsmod.feature.Announcer.SOUND_NAMES_CUSTOM, get, v -> {
+			set.accept(v);
+			com.qv.qvsmod.feature.Announcer.play(v, 1.0f, vol.getAsInt(), file.get());
 		});
 	}
 

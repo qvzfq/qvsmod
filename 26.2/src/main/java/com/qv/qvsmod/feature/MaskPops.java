@@ -106,7 +106,10 @@ public final class MaskPops {
 		// the animation / text
 		boolean anim = c.maskPopEffect == 0 || c.maskPopEffect == 2, text = c.maskPopEffect == 1 || c.maskPopEffect == 2;
 		if (anim) totem(animationItem(m, head));
-		if (c.maskPopSound && c.maskPopVolume > 0) Announcer.play(c.maskPopSoundId, 1.0f, c.maskPopVolume);
+		if (c.maskPopSound && c.maskPopVolume > 0) {
+			if (m == Mask.PHOENIX && c.maskPhoenixOwnSound) Announcer.play(c.maskPhoenixSoundId, 1.0f, c.maskPhoenixVolume, c.maskPhoenixSoundFile);
+			else Announcer.play(c.maskPopSoundId, 1.0f, c.maskPopVolume, c.maskPopSoundFile);
+		}
 		if (text) Announcer.show(fill(c.maskPopText, m, cdText, inv), "", m.color, 0, 0);
 		if (c.maskPopChat) Msg.info(Component.literal(m.name + " popped").withColor(m.color)
 				.append(Component.literal(" (" + cdText + "s cooldown, " + inv + "s invincible)" + (test ? " [test]" : "")).withStyle(ChatFormatting.GRAY)));

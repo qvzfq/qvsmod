@@ -258,6 +258,11 @@ public class QvConfig {
 	public boolean maskPopSound = true;
 	public int maskPopSoundId = 11;       // Announcer.SOUND_NAMES: 11 = Totem
 	public int maskPopVolume = 80;
+	public String maskPopSoundFile = "totem_pop.wav";   // Sound = Custom File: a .wav in config/qvsmod/sounds
+	public boolean maskPhoenixOwnSound = false;         // the Phoenix pet gets its own sound
+	public int maskPhoenixSoundId = 11;
+	public int maskPhoenixVolume = 80;
+	public String maskPhoenixSoundFile = "phoenix_pop.wav";
 	public String maskPopText = "{mask} popped!";
 	public boolean maskPopChat = true;
 	public boolean maskPopParty = false;

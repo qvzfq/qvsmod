@@ -20,7 +20,19 @@ public final class Announcer {
 			"Anvil", "Totem", "Challenge", "Villager Yes", "Beacon", "Arrow Hit", "Dragon Growl", "Wither Spawn"
 	};
 
+	/** SOUND_NAMES plus "Custom File" (your own .wav from config/qvsmod/sounds), for pickers that have a file field. */
+	public static final String[] SOUND_NAMES_CUSTOM = java.util.stream.Stream.concat(java.util.Arrays.stream(SOUND_NAMES),
+			java.util.stream.Stream.of("Custom File")).toArray(String[]::new);
+	public static final int CUSTOM = SOUND_NAMES.length;
+
+	/** Plays a SOUND_NAMES_CUSTOM choice: a Minecraft sound, or (Custom File) your own file. */
+	public static void play(int index, float pitch, int volumePercent, String customFile) {
+		if (index == CUSTOM) CustomSound.play(customFile, volumePercent);
+		else play(index, pitch, volumePercent);
+	}
+
 	public static SoundEvent sound(int index) {
+		if (index == CUSTOM) return null;
 		return switch (Math.floorMod(index, SOUND_NAMES.length)) {
 			case 1 -> SoundEvents.NOTE_BLOCK_PLING.value();
 			case 2 -> SoundEvents.PLAYER_LEVELUP;
