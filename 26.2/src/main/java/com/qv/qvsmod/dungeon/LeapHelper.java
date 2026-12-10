@@ -51,7 +51,6 @@ public final class LeapHelper {
 	private static int crushes = 0;
 	private static long crushReal = 0, crushTick = 0;
 	private static String crush1Pad = null;       // where Storm got crushed the 1st time (PURPLE / YELLOW / GREEN), if known
-	private static long stormLowAt = 0;            // Archer: Storm went low, the leap is being decided
 	// terminals
 	private static String ee3 = "";              // class doing early enter 3 ("Tank" / "Healer")
 	private static boolean ee3FromLever = false;
@@ -70,8 +69,6 @@ public final class LeapHelper {
 		crushReal = 0;
 		crushTick = 0;
 		crush1Pad = null;
-		stormLowAt = 0;
-		purpleLate = false;
 		hadCrystal = false;
 		lastCrystalAt = 0;
 		crystals = 0;
@@ -813,8 +810,7 @@ public final class LeapHelper {
 		float at = LeapRules.get("Archer.stormAt") / 100f;
 		if (fill > at + 0.03f) stormHigh = true;
 		else if (stormHigh && fill <= at && fill > 0.001f && fired.add("stormlow")) {
-			stormLowAt = System.currentTimeMillis(); // decided in stormLowTick (needs to know where Storm got crushed)
-			debug("Storm at " + Math.round(fill * 100) + "%");
+			leapTo(rule("storm"), "Storm at " + Math.round(fill * 100) + "%");
 		}
 	}
 
@@ -1367,7 +1363,6 @@ public final class LeapHelper {
 	 *  - waits a moment for the crush line, to know where Storm got crushed
 	 *  - purple crush failed (1st crush at yellow): no leap, you run to green for the 2nd crush
 	 *  - you're already at the yellow pad: no leap
-	 *  - Smart Yellow Leap, right away: the Mage if he's at yellow, else the Tank if he's at yellow, else no leap
 	 */
 	static String testMyPad = null, testCrushPad = null; // offline tests: the pad you're on / where Storm got crushed
 
@@ -1411,106 +1406,35 @@ public final class LeapHelper {
 		return true;
 	}
 
-	private static boolean purpleLate = false; // Archer: the purple crush didn't happen in time
-
 	/**
-	 * Is this player at the yellow pad (within 3 blocks of the yellow glass)? 1 = yes, 0 = no (seen somewhere
-	 * else, dead or not in the party), -1 = can't tell: your game doesn't show him. The yellow pad is about 80
-	 * blocks from purple, past how far players are sent to you, so from purple someone there is usually unseen.
-	 */
-	private static int atYellow(String name) {
-		if (name == null || Party.isDead(name)) return 0;
-		double[] p = posOf(name);
-		if (p == null) return -1;
-		return inBox(p, PAD_BOX[1], 3.0) && p[1] > 165 && p[1] < 176 ? 1 : 0;
-	}
-
-	private static String seenAt(int y) {
-		return y == 1 ? "at yellow" : y == -1 ? "too far to see (likely at yellow)" : "not at yellow";
-	}
-
-	/**
-	 * Archer: going from purple to yellow for Storm's 2nd crush.
-	 * Starts when Storm is crushed at purple, or when the purple crush is late (Purple Late After past
-	 * Leap 2 Time with no crush: purple failed, the Mage has gone to yellow). Then:
-	 *  - purple failed and he got crushed at yellow anyway: no leap (go to green for the 2nd crush)
-	 *  - you're already at yellow: no leap
-	 *  - the Mage is at yellow (he leaped to the Tank), or too far away to see (from purple, the yellow pad is
-	 *    out of sight): leap to the Mage, the moment he's there
-	 *  - he's seen somewhere else for all of Wait For Mage: the Tank if he's at yellow or too far to see,
-	 *    else no leap (you walk)
-	 * His health bar going down to Storm At only counts once he's really crushed (crush line, or held
-	 * still under a crusher), since the bar can show 45% while he still moves and his skulls still hit.
+	 * Archer: the purple crush failed. Storm's 1st crush (purple) should happen at Leap 2 Time. If it hasn't
+	 * happened Purple Failed After past that, and the Mage has leaped away to the Tank (he's at the yellow pad,
+	 * or too far for your game to see him, which from purple means yellow), leap to the Mage right away so
+	 * nobody waits. If the Mage is still near you, nothing changes: the normal leap at Storm At (45%) happens.
 	 */
 	static void stormLowTick() {
 		QvConfig c = QvConfig.get();
-		long now = System.currentTimeMillis();
-		if (stormLowAt == 0 && cls().equals("Archer") && bossOn() && !fired.contains("stormlow")) {
-			Long ms = testSink != null ? null : DungeonTracker.stormTickMs();
-			if (crushes >= 1 && fired.add("stormlow")) {
-				stormLowAt = now;
-				debug("Storm crushed: deciding the yellow leap");
-			} else if (crushes == 0 && c.storm2LeapTo > 0 && ms != null && ms >= Math.round((c.cueStorm2 + c.stormPurpleLate) * 1000)
-					&& fired.add("stormlow")) {
-				stormLowAt = now;
-				purpleLate = true;
-				debug("Purple crush late (" + c.stormPurpleLate + "s past Leap 2 Time, no crush): deciding the yellow leap");
-			}
-		}
-		if (stormLowAt == 0) return;
-		long age = now - stormLowAt;
-		String why = purpleLate ? "Purple crush late" : "Storm low";
-		boolean wasLate = purpleLate;
-		if (crushes == 0 && !purpleLate) {
-			// his bar says 45% but the crush hasn't counted: wait while he still moves (his skulls still hit)
-			Long sms = testSink != null ? null : DungeonTracker.stormTickMs();
-			if (!stormHeldStill() && c.storm2LeapTo > 0 && sms != null && sms >= Math.round((c.cueStorm2 + c.stormPurpleLate) * 1000)) {
-				purpleLate = true; // his bar went low but purple never crushed him, and now it's late
-				why = "Purple crush late";
-				debug(why + " (" + c.stormPurpleLate + "s past Leap 2 Time, no crush): deciding the yellow leap");
-			} else if (!stormHeldStill()) {
-				if (age > 20_000) {
-					stormLowAt = 0;
-					debug(why + ": Storm was never crushed, no leap");
-				} else if (age < 60) debug(why + ": his bar is low but he isn't crushed yet (still moving): waiting");
-				return;
-			} else {
-				debug(why + ": Storm is held still under a crusher (crushed before the line came)");
-				if (crush1Pad == null) crush1Pad = crusherNear(stormTrail[0]);
-			}
-		}
-		if (purpleFailed() && !purpleLate) {
-			stormLowAt = 0;
-			debug(why + ": Storm's 1st crush was at YELLOW (purple failed), no leap: go to GREEN for the 2nd crush");
+		if (!cls().equals("Archer") || !bossOn() || fired.contains("stormlow") || crushes > 0 || c.cueStorm2 <= 0) return;
+		Long ms = testSink != null ? testStormMs : DungeonTracker.stormTickMs();
+		if (ms == null || ms < Math.round((c.cueStorm2 + c.stormPurpleWait) * 1000)) return;
+		String mage = Party.nameOf("Mage");
+		if (mage == null || mage.isEmpty() || Party.isDead(mage)) return;
+		double[] p = posOf(mage);
+		boolean gone = p == null || inBox(p, PAD_BOX[1], 3.0);
+		if (!gone) {
+			if (fired.add("stormwait")) debug("Purple crush failed, but the Mage hasn't leaped yet: waiting for him (or Storm At)");
 			return;
 		}
+		if (!fired.add("stormlow")) return;
 		if ("YELLOW".equals(myPad())) {
-			stormLowAt = 0;
-			debug(why + ": you're already at the yellow pad, no leap");
+			debug("Purple crush failed: you're already at the yellow pad, no leap");
 			return;
 		}
-		int target = rule("storm");
-		boolean smart = c.stormSmartLeap && (target == 5 || target == 3) && (testSink == null || testPos != null);
-		if (!smart) {
-			stormLowAt = 0;
-			if (!purpleLate) leapTo(target, why);
-			return;
-		}
-		int mage = atYellow(Party.nameOf("Mage"));
-		if (mage != 0) {
-			stormLowAt = 0;
-			leapTo(5, why + " (the Mage is " + seenAt(mage) + ")");
-			return;
-		}
-		if (age < Math.round(c.stormWaitMage * 1000)) return; // the Mage may still be on his way (his leap to the Tank)
-		stormLowAt = 0;
-		int tank = atYellow(Party.nameOf("Tank"));
-		if (tank != 0) {
-			leapTo(3, why + " (the Mage isn't at yellow, the Tank is " + seenAt(tank) + ")");
-			return;
-		}
-		debug(why + ": the Mage and the Tank are both seen away from the yellow pad (or dead), no leap (walk)");
+		debug("Purple crush failed (no crush " + c.stormPurpleWait + "s after Leap 2 Time) and the Mage leaped " + (p == null ? "(too far to see)" : "(he's at yellow)"));
+		leapTo(5, "Purple crush failed");
 	}
+
+	static Long testStormMs = null; // offline tests: time since Storm started
 
 	/** Right when a server tick is counted, so the Storm leaps fire on the exact tick (not up to 50 ms later). */
 	public static void onServerTick() {
