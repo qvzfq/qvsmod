@@ -509,7 +509,7 @@ public class ClickGui extends Screen {
 						new SSlider("Volume", 0, 100, 5, () -> c.bloodVolume, v -> c.bloodVolume = (int) v, "%.0f%%"),
 						new SSlider("Fast/Slow Margin", 0.5, 10, 0.5, () -> c.bloodFastMargin, v -> c.bloodFastMargin = v, "%.1fs"),
 						new SAction("Test", com.qv.qvsmod.feature.BloodCamp::test)));
-		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item; Custom File plays your own .wav from config/qvsmod/sounds, and the Phoenix can have its own), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
+		dungeon.modules.add(new Module("Mask Pops", "When your Bonzo's Mask, Spirit Mask or Phoenix pet saves you: the totem animation and sound (with a totem, the mask itself or any item; Custom File plays your own .wav from config/qvsmod/sounds, and the Spirit Mask and Phoenix can each have their own), your own text, a chat line, a party message, and cooldown + invincibility timers on the HUD. Move the timers with /qv hud. In texts, {mask} is the mask's name, {short} a short name, {cd} its cooldown and {invuln} the invincible seconds.")
 				.toggle(() -> c.maskPops, v -> c.maskPops = v)
 				.with(new SCycle("On Pop", new String[]{"Totem Animation", "Text Only", "Totem + Text", "Nothing"}, () -> c.maskPopEffect, v -> c.maskPopEffect = v),
 						new SCycle("Animation Item", new String[]{"Totem", "The Mask Itself", "Custom Item"}, () -> c.maskPopItem, v -> c.maskPopItem = v),
@@ -519,6 +519,11 @@ public class ClickGui extends Screen {
 						new SText("Sound File", 60, () -> c.maskPopSoundFile, v -> c.maskPopSoundFile = v),
 						new SSlider("Sound Volume", 0, 100, 5, () -> c.maskPopVolume, v -> c.maskPopVolume = (int) v, "%.0f%%"),
 						new SAction("Test Sound", () -> com.qv.qvsmod.feature.Announcer.play(c.maskPopSoundId, 1.0f, c.maskPopVolume, c.maskPopSoundFile)),
+						new SToggle("Spirit: Own Sound", () -> c.maskSpiritOwnSound, v -> c.maskSpiritOwnSound = v),
+						soundFile("Spirit Sound", () -> c.maskSpiritSoundId, v -> c.maskSpiritSoundId = v, () -> c.maskSpiritVolume, () -> c.maskSpiritSoundFile),
+						new SText("Spirit Sound File", 60, () -> c.maskSpiritSoundFile, v -> c.maskSpiritSoundFile = v),
+						new SSlider("Spirit Volume", 0, 100, 5, () -> c.maskSpiritVolume, v -> c.maskSpiritVolume = (int) v, "%.0f%%"),
+						new SAction("Test Spirit Sound", () -> com.qv.qvsmod.feature.Announcer.play(c.maskSpiritSoundId, 1.0f, c.maskSpiritVolume, c.maskSpiritSoundFile)),
 						new SToggle("Phoenix: Own Sound", () -> c.maskPhoenixOwnSound, v -> c.maskPhoenixOwnSound = v),
 						soundFile("Phoenix Sound", () -> c.maskPhoenixSoundId, v -> c.maskPhoenixSoundId = v, () -> c.maskPhoenixVolume, () -> c.maskPhoenixSoundFile),
 						new SText("Phoenix Sound File", 60, () -> c.maskPhoenixSoundFile, v -> c.maskPhoenixSoundFile = v),

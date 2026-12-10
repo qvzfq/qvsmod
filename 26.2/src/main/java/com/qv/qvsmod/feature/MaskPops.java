@@ -108,6 +108,7 @@ public final class MaskPops {
 		if (anim) totem(animationItem(m, head));
 		if (c.maskPopSound && c.maskPopVolume > 0) {
 			if (m == Mask.PHOENIX && c.maskPhoenixOwnSound) Announcer.play(c.maskPhoenixSoundId, 1.0f, c.maskPhoenixVolume, c.maskPhoenixSoundFile);
+			else if (m == Mask.SPIRIT && c.maskSpiritOwnSound) Announcer.play(c.maskSpiritSoundId, 1.0f, c.maskSpiritVolume, c.maskSpiritSoundFile);
 			else Announcer.play(c.maskPopSoundId, 1.0f, c.maskPopVolume, c.maskPopSoundFile);
 		}
 		if (text) Announcer.show(fill(c.maskPopText, m, cdText, inv), "", m.color, 0, 0);
