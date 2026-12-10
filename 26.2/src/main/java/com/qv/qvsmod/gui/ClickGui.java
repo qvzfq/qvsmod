@@ -818,6 +818,8 @@ public class ClickGui extends Screen {
 						new SToggle("Wait For The Gate", () -> c.leapWaitGate, v -> c.leapWaitGate = v)),
 				tip("Your action bar shows which saved spot you're standing in, and your coordinates. Turn it on while you save your spots (/qv spot scan does the same).",
 						new SToggle("Spot Scanner", () -> c.spotScanner, v -> c.spotScanner = v)),
+				tip("Storm (F7/M7), Archer: leap to your Storm Low target when \"Storm is enraged!\" comes after his 1st crush. It comes a moment before his health bar shows Storm At (the bar updates late), so you get there sooner. Off = wait for the bar.",
+						new SToggle("Storm: Leap On Enrage", () -> c.stormLeapOnEnrage, v -> c.stormLeapOnEnrage = v)),
 				tip("Storm (F7/M7), Archer: if Storm isn't crushed this long after Leap 2 Time, the purple crush failed. Once the Mage has leaped to the Tank, you leap to the Mage right away instead of waiting for Storm At.",
 						new SSlider("Storm: Purple Failed After", 0, 3, 0.1, () -> c.stormPurpleWait, v -> c.stormPurpleWait = v, "%.1fs")),
 				tip("Storm: if his 1st crush was at YELLOW (the purple crush failed), the Storm leaps are skipped so you can go to green. This shows a title when that happens.",

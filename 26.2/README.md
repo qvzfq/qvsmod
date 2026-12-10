@@ -5,7 +5,7 @@ It has HUD elements, chat features, dungeon splits, a dungeon score calculator, 
 
 Everything runs on your side (client-side). Every message the mod prints starts with **`QVmod: `**, and you can change that prefix.
 
-**Version 1.0.2** · Fabric Loader 0.19.3+ · Fabric API (26.2) · Java 25
+**Version 1.0.3** · Fabric Loader 0.19.3+ · Fabric API (26.2) · Java 25
 
 ---
 

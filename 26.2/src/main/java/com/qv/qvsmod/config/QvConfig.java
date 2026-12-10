@@ -130,6 +130,7 @@ public class QvConfig {
 	public boolean crossRgb = false;
 	public String crossImage = "";
 	public double crossImageScale = 1.0;
+	public boolean stormLeapOnEnrage = true;   // Archer: leap when "Storm is enraged!" comes (a bit before Storm At)
 	public double stormPurpleWait = 1.0;     // Archer: no crush this long after Leap 2 Time = purple failed, leap
 	public double bloodKillStay = 1.5;       // seconds the KILL MOBS title stays    // Archer Storm Low: Mage if at yellow, else Tank if at yellow, else no leap
 	public boolean stormPadAlert = true;     // title when the 1st crush was at yellow (purple failed)

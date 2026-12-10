@@ -66,6 +66,7 @@ public final class LeapHelper {
 		lightTick = 0;
 		lightLenMs = 0;
 		crushes = 0;
+		lastStormFill = -1;
 		crushReal = 0;
 		crushTick = 0;
 		crush1Pad = null;
@@ -805,12 +806,26 @@ public final class LeapHelper {
 
 	/** Storm's health bar (0-1). Archer: leap the first time it goes down to Storm At (45% = 450M/1B). */
 	static void stormFill(float fill) {
+		lastStormFill = fill;
 		if (!bossOn() || !cls().equals("Archer") || fired.contains("stormlow")) return;
 		float at = LeapRules.get("Archer.stormAt") / 100f;
 		if (fill > at + 0.03f) stormHigh = true;
 		else if (stormHigh && fill <= at && fill > 0.001f && fired.add("stormlow")) {
 			leapTo(rule("storm"), "Storm at " + Math.round(fill * 100) + "%");
 		}
+	}
+
+	private static float lastStormFill = -1;
+
+	/**
+	 * Archer: "Storm is enraged!" comes once he's crushed and his health is going down, a moment before his
+	 * health bar shows Storm At (the bar updates a bit late). With Leap On Enrage, that's when you leap.
+	 */
+	static void stormEnraged() {
+		QvConfig c = QvConfig.get();
+		if (!c.stormLeapOnEnrage || !bossOn() || !cls().equals("Archer") || crushes < 1 || fired.contains("stormlow")) return;
+		if (!fired.add("stormlow")) return;
+		leapTo(rule("storm"), "Storm is enraged" + (lastStormFill >= 0 ? " (bar at " + Math.round(lastStormFill * 100) + "%)" : ""));
 	}
 
 	/** Necron's health bar (0-1). Everyone but Mage: leap when it goes down to your class's Necron At. */
@@ -1256,6 +1271,7 @@ public final class LeapHelper {
 			stormDied();
 		}
 		if (line.startsWith("[BOSS] Storm:") && (line.contains("Oof") || line.contains("Ouch, that hurt"))) stormCrushed();
+		if (line.contains("Storm is enraged!")) stormEnraged();
 		// backup for the crystal: a chat line saying you picked one up
 		String low = line.toLowerCase(Locale.ROOT);
 		if (DungeonTracker.inMaxor() && low.contains("energy crystal") && low.contains("picked") && mine(line)) crystalPicked();
