@@ -55,6 +55,7 @@ public final class LeapHelper {
 	private static String ee3 = "";              // class doing early enter 3 ("Tank" / "Healer")
 	private static boolean ee3FromLever = false;
 	private static boolean bersDeviceDone = false, bersHelping = false;
+	private static int i4Ticks = -1;               // server ticks since Goldor's first line (-1 = not counting)
 	private static int crystals = 0;
 	private static int lastDone = 0, lastDoneSection = 0;
 
@@ -77,6 +78,7 @@ public final class LeapHelper {
 		ee3FromLever = false;
 		bersDeviceDone = false;
 		bersHelping = false;
+		i4Ticks = -1;
 		lastDone = 0;
 		lastDoneSection = 0;
 		stormHigh = false;
@@ -1112,6 +1114,14 @@ public final class LeapHelper {
 		}
 		boolean counted = p.done() > lastDone;
 		lastDone = Math.max(lastDone, p.done());
+		// I4 Leap: you finished the device while standing on it
+		if (mine && p.kind() == 'D' && i4Ticks >= 0 && onI4() && i4Leap("you finished I4")) {
+			if (cl.equals("Berserk")) {
+				bersDeviceDone = true;
+				bersHelping = true; // leap on (Section 1) when you finish a terminal there or section 1 is done
+			}
+			return;
+		}
 		// Berserk: your early Sharp Shooter (i4) is done (Hypixel repeats the count instead of going up)
 		if (cl.equals("Berserk") && mine && p.kind() == 'D' && section <= 2 && !bersDeviceDone) bersDevice(section);
 		if (section == 1) {
@@ -1217,6 +1227,62 @@ public final class LeapHelper {
 		}
 	}
 
+	// ---------------------------------------------------------------- I4 (device 4, Sharp Shooter)
+
+	static double[] testMe = null; // offline tests: your position
+
+	/** On the I4 spot (the block you shoot the device from)? Same spot NoammAddons uses. */
+	static boolean onI4() {
+		var pl = testSink != null ? null : net.minecraft.client.Minecraft.getInstance().player;
+		double[] p = testSink != null ? testMe : pl == null ? null : new double[]{pl.getX(), pl.getY(), pl.getZ()};
+		return p != null && Math.abs(p[1] - 127.0) < 0.5 && p[0] >= 62.0 && p[0] <= 65.0 && p[2] >= 34.0 && p[2] <= 37.0;
+	}
+
+	/** Counts server ticks from Goldor's first line; still on the I4 spot after I4 Give Up = leap anyway. */
+	static void i4Tick() {
+		if (i4Ticks < 0) return;
+		i4Ticks++;
+		if (i4Ticks > 600) { // 30 seconds: done counting
+			i4Ticks = -1;
+			return;
+		}
+		QvConfig c = QvConfig.get();
+		if (i4Ticks >= c.i4GiveUpTicks && onI4()) i4Leap("I4 not done after " + c.i4GiveUpTicks + " ticks");
+	}
+
+	/**
+	 * Leaps off I4 like NoammAddons does: to whoever said melody (with I4 Leap To Melody on), else your I4
+	 * Leap To class, else the first one alive of Tank, Mage, Healer, Archer. Once per run.
+	 */
+	static boolean i4Leap(String why) {
+		QvConfig c = QvConfig.get();
+		if (!c.i4Leap || !bossOn() || !fired.add("i4")) return false;
+		i4Ticks = -1;
+		String me = Party.myName();
+		if (c.i4LeapToMelody) {
+			for (String cls : new String[]{"Tank", "Mage", "Healer", "Archer", "Berserk"}) {
+				String n = Party.nameOf(cls);
+				if (n.isEmpty() || n.equals(me) || Party.isDead(n)) continue;
+				if (Party.work(1, n).melody) {
+					leapTo(index(cls), why + ": " + n + " is doing melody");
+					return true;
+				}
+			}
+		}
+		java.util.List<String> order = new java.util.ArrayList<>(java.util.List.of("Tank", "Mage", "Healer", "Archer"));
+		String pref = c.i4LeapTo > 0 && c.i4LeapTo < TARGETS.length ? TARGETS[c.i4LeapTo] : "Tank";
+		order.remove(pref);
+		order.add(0, pref);
+		for (String cls : order) {
+			String n = Party.nameOf(cls);
+			if (n.isEmpty() || n.equals(me) || Party.isDead(n)) continue;
+			leapTo(index(cls), why);
+			return true;
+		}
+		debug(why + ": nobody alive to leap to");
+		return true;
+	}
+
 	/** A terminal section is done (1-3 from the counter, 4 = "The Core entrance is opening!"). */
 	static void sectionDone(int n) {
 		QvConfig c = QvConfig.get();
@@ -1272,6 +1338,7 @@ public final class LeapHelper {
 			stormDied();
 		}
 		if (line.startsWith("[BOSS] Storm:") && (line.contains("Oof") || line.contains("Ouch, that hurt"))) stormCrushed();
+		if (line.equals("[BOSS] Goldor: Who dares trespass into my domain?") && !fired.contains("i4")) i4Ticks = 0;
 		if (line.contains("Storm is enraged!")) stormEnraged();
 		// backup for the crystal: a chat line saying you picked one up
 		String low = line.toLowerCase(Locale.ROOT);
@@ -1456,6 +1523,7 @@ public final class LeapHelper {
 	public static void onServerTick() {
 		try {
 			if (DungeonTracker.inStorm()) stormCues();
+			i4Tick();
 		} catch (Throwable ignored) {
 		}
 	}
