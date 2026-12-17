@@ -1115,6 +1115,7 @@ public final class LeapHelper {
 		boolean counted = p.done() > lastDone;
 		lastDone = Math.max(lastDone, p.done());
 		// I4 Leap: you finished the device while standing on it
+		if (mine && p.kind() == 'D' && i4Ticks >= 0 && onI4()) i4Status(true);
 		if (mine && p.kind() == 'D' && i4Ticks >= 0 && onI4() && i4Leap("you finished I4")) {
 			if (cl.equals("Berserk")) {
 				bersDeviceDone = true;
@@ -1247,7 +1248,22 @@ public final class LeapHelper {
 			return;
 		}
 		QvConfig c = QvConfig.get();
-		if (i4Ticks >= c.i4GiveUpTicks && onI4()) i4Leap("I4 not done after " + c.i4GiveUpTicks + " ticks");
+		if (i4Ticks >= c.i4GiveUpTicks && onI4()) {
+			i4Status(false);
+			i4Leap("I4 not done after " + c.i4GiveUpTicks + " ticks");
+		}
+	}
+
+	/** Says in chat (and party chat, if on) whether you got I4 done, with the time since Goldor started. Once per run. */
+	static void i4Status(boolean done) {
+		QvConfig c = QvConfig.get();
+		if (!bossOn() || !fired.add("i4msg")) return;
+		String time = String.format(java.util.Locale.ROOT, "%.2fs", Math.max(0, i4Ticks) / 20.0);
+		if (c.i4Message) {
+			if (testSink != null) testSink.accept((done ? "I4 done " : "I4 not done ") + time);
+			else Msg.info(done ? "\u00a7aI4 done! \u00a77(" + time + ")" : "\u00a7cI4 not done \u00a77(gave up at " + time + ")");
+		}
+		if (c.i4MessageParty && testSink == null) Msg.partyChat(done ? "I4 Done! (" + time + ")" : "I4 Not Done! (" + time + ")");
 	}
 
 	/**

@@ -134,6 +134,8 @@ public class QvConfig {
 	public int i4LeapTo = 3;                  // LeapHelper.TARGETS index: Tank
 	public boolean i4LeapToMelody = false;    // leap to whoever says melody first
 	public int i4GiveUpTicks = 203;           // still on I4 this many server ticks after Goldor starts: leap anyway
+	public boolean i4Message = false;         // say in your own chat whether I4 got done
+	public boolean i4MessageParty = true;     // say it in party chat (/pc)
 	public boolean stormLeapOnEnrage = true;   // Archer: leap when "Storm is enraged!" comes (a bit before Storm At)
 	public double stormPurpleWait = 1.0;     // Archer: no crush this long after Leap 2 Time = purple failed, leap
 	public double bloodKillStay = 1.5;       // seconds the KILL MOBS title stays    // Archer Storm Low: Mage if at yellow, else Tank if at yellow, else no leap
