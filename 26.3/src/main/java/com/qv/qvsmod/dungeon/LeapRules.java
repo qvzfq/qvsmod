@@ -44,12 +44,12 @@ public final class LeapRules {
 		add("Archer", "relic", "Relic Picked", "M7: who to leap to after you pick up your relic (red). Off = run to the pedestal.", Kind.TARGET, OFF);
 		// ---- Berserk
 		add("Berserk", "crystal", "Crystal Picked Up", "Maxor: who to leap to right after you pick up your Energy Crystal (both times).", Kind.TARGET, HEALER);
-		add("Berserk", "s1Help", "Help After Device", "Section 1: when your device (Sharp Shooter) is done and section 1 isn't, leap to the Archer or Tank who still has terminals left (whoever says melody first, else whoever finished their first terminal later). Then leap on when you finish a terminal there or the section is done.", Kind.TOGGLE, 1);
+		add("Berserk", "i4", "I4 Done", "Who to leap to off I4 (the device) when you finish it standing on it, or are still on it at I4 Give Up. Only once: no Section 1 leap after it. If they're dead: Tank, Mage, Healer, Archer. Off = no I4 leap.", Kind.TARGET, MAGE);
+		add("Berserk", "s1Help", "Help After Device", "Section 1: when your device (Sharp Shooter) is done and section 1 isn't, leap to the Archer or Tank who still has terminals left (whoever says melody first, else whoever finished their first terminal later). Then leap on when you finish a terminal there or the section is done.", Kind.TOGGLE, 0);
 		add("Berserk", "s1", "Section 1", "Section 1: who to leap to once your device is done and section 1 is done (or after you helped with a terminal).", Kind.TARGET, MAGE);
 		add("Berserk", "s2ee3", "Leap To Early Enter 3", "When section 2 is done: leap to whoever is doing early enter 3.", Kind.TOGGLE, 1);
-		add("Berserk", "s3", "Section 3 Done", "Who to leap to when section 3 is done.", Kind.TARGET, MAGE);
-		add("Berserk", "s4Help", "S4: Wait & Help", "Section 4: after your terminal, stay and help instead of leaving. It leaps to whoever still has their terminal to do: the Healer first, then the Berserk, and the Tank only if he is doing melody (never the Archer, his terminal is far up). Nobody left to help: it leaps on (S4 target). Off = leap on right after your terminal.", Kind.TOGGLE, 1);
-		add("Berserk", "s4", "Section 4 Done", "Who to leap to when section 4 is done (time to kill Goldor).", Kind.TARGET, MAGE);
+		add("Berserk", "s3", "S3: My Part Done", "Section 3: who to leap to once the device, both levers and your terminal are done. If the Tank, Archer or Healer is dead: when the whole section is done.", Kind.TARGET, MAGE);
+		add("Berserk", "s4", "S4: My Part Done", "Section 4: who to leap to once your terminal, both levers and the device are done (the device = I4; if I4 failed, when it gets done in section 4). If the Tank, Archer or Healer is dead: when the whole section is done.", Kind.TARGET, MAGE);
 		add("Berserk", "necron", "Necron Low", "Who to leap to the moment Necron's health goes down to Necron At.", Kind.TARGET, HEALER);
 		add("Berserk", "necronAt", "Necron At", "Necron Low happens when Necron's health goes down to this.", Kind.PERCENT, 25);
 		add("Berserk", "relic", "Relic Picked", "M7: who to leap to after you pick up your relic (orange). Off = run to the pedestal.", Kind.TARGET, OFF);

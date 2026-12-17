@@ -55,6 +55,7 @@ public final class LeapHelper {
 	private static String ee3 = "";              // class doing early enter 3 ("Tank" / "Healer")
 	private static boolean ee3FromLever = false;
 	private static boolean bersDeviceDone = false, bersHelping = false;
+	private static boolean i4Done = false;         // the I4 device (section 4's device) got done early
 	private static int i4Ticks = -1;               // server ticks since Goldor's first line (-1 = not counting)
 	private static int crystals = 0;
 	private static int lastDone = 0, lastDoneSection = 0;
@@ -79,6 +80,7 @@ public final class LeapHelper {
 		bersDeviceDone = false;
 		bersHelping = false;
 		i4Ticks = -1;
+		i4Done = false;
 		lastDone = 0;
 		lastDoneSection = 0;
 		stormHigh = false;
@@ -1115,22 +1117,29 @@ public final class LeapHelper {
 		boolean counted = p.done() > lastDone;
 		lastDone = Math.max(lastDone, p.done());
 		// I4 Leap: you finished the device while standing on it
-		if (mine && p.kind() == 'D' && i4Ticks >= 0 && onI4()) i4Status(true);
+		if (mine && p.kind() == 'D' && i4Ticks >= 0 && onI4()) {
+			i4Done = true;
+			i4Status(true);
+		}
 		if (mine && p.kind() == 'D' && i4Ticks >= 0 && onI4() && i4Leap("you finished I4")) {
 			if (cl.equals("Berserk")) {
 				bersDeviceDone = true;
-				bersHelping = true; // leap on (Section 1) when you finish a terminal there or section 1 is done
+				fired.add("s1"); // that was your section 1 leap: no second one
 			}
 			return;
 		}
 		// Berserk: your early Sharp Shooter (i4) is done (Hypixel repeats the count instead of going up)
-		if (cl.equals("Berserk") && mine && p.kind() == 'D' && section <= 2 && !bersDeviceDone) bersDevice(section);
+		if (cl.equals("Berserk") && mine && p.kind() == 'D' && section <= 2 && !bersDeviceDone) {
+			i4Done = true;
+			bersDevice(section);
+		}
 		if (section == 1) {
 			// Simon Says: a device in section 1 that isn't the Berserk's early one
 			if (early() && p.kind() == 'D' && counted && !p.cls().equals("Berserk") && cl.equals("Healer") && fired.add("s1")) leapTo(rule("s1"), "Simon Says done", "s1");
 			if (early() && cl.equals("Berserk") && mine && p.kind() == 'T' && bersHelping && fired.add("s1")) leapTo(rule("s1"), "you finished a terminal", "s1");
 			if (early() && (cl.equals("Archer") || cl.equals("Tank")) && mine && p.kind() == 'T' && rule("s1When") == 0) myTerminalsDone(cl);
 		} else if (section == 3) {
+			if (early() && cl.equals("Berserk")) bersPart(3);
 			// Archer: both section 3 levers are done (yours, or one by the Tank helping you)
 			if (early() && cl.equals("Archer") && p.kind() == 'L' && Party.levers(3) >= 2 && fired.add("s3")) afterGate(3, "section 3: both levers done", () -> leapTo(rule("s3"), "section 3: both levers done", "s3"));
 			// Tank: after your terminal, go help the Archer with his 2 levers
@@ -1140,7 +1149,9 @@ public final class LeapHelper {
 				if (target > 0 && needed && fired.add("s3help")) leapTo(target, "section 3: help the " + TARGETS[target]);
 			}
 		} else if (section == 4) {
-			if (!cl.equals("Mage") && helpOn() && rule("s4Help") == 1) {
+			if (cl.equals("Berserk")) {
+				if (early()) bersPart(4);
+			} else if (!cl.equals("Mage") && helpOn() && rule("s4Help") == 1) {
 				if (cl.equals("Archer")) archerS4(); // Archer: help the Healer only, leave once the levers are done
 				else s4Help(cl, p); // stay in section 4 and help whoever isn't done
 			} else if (early() && cl.equals("Archer") && mine && p.kind() == 'T' && fired.add("s4")) {
@@ -1164,6 +1175,30 @@ public final class LeapHelper {
 				if (Party.workOf(2, "Berserk").terminals < 2 && fired.add("s2help")) leapTo(index("Berserk"), "section 2: help the Berserk");
 			}
 		}
+	}
+
+	/**
+	 * Berserk, sections 3 and 4: leap (S3 / S4: My Part Done) once the device, both levers and your terminal
+	 * are done. In section 4 the device is I4: done early counts, else it has to get done in section 4. If the
+	 * Tank, Archer or Healer is dead, nothing here: you leap when the whole section is done.
+	 */
+	private static void bersPart(int section) {
+		String key = "s" + section;
+		if (fired.contains(key)) return;
+		boolean device = Party.devices(section) >= 1 || (section == 4 && i4Done);
+		boolean levers = Party.levers(section) >= 2;
+		boolean mine = Party.work(section, Party.myName()).terminals >= 1;
+		if (!device || !levers || !mine) return;
+		for (String cls : new String[]{"Tank", "Archer", "Healer"}) {
+			if (Party.classDead(cls)) {
+				if (fired.add(key + "dead")) debug("section " + section + ": your part is done, but the " + cls + " is dead: waiting for the whole section");
+				return;
+			}
+		}
+		String why = "section " + section + ": device, both levers and your terminal done";
+		if (!fired.add(key)) return;
+		if (section == 3) afterGate(3, why, () -> leapTo(rule("s3"), why, "s3"));
+		else leapTo(rule("s4"), why, "s4");
 	}
 
 	/** Archer, section 2: your terminal and the lever are done -> leap to whoever is doing early enter 3. */
@@ -1274,6 +1309,7 @@ public final class LeapHelper {
 		QvConfig c = QvConfig.get();
 		if (!c.i4Leap || !bossOn() || !fired.add("i4")) return false;
 		i4Ticks = -1;
+		if (cls().equals("Berserk")) fired.add("s1"); // this is your section 1 leap: no second one
 		String me = Party.myName();
 		if (c.i4LeapToMelody) {
 			for (String cls : new String[]{"Tank", "Mage", "Healer", "Archer", "Berserk"}) {
@@ -1286,7 +1322,12 @@ public final class LeapHelper {
 			}
 		}
 		java.util.List<String> order = new java.util.ArrayList<>(java.util.List.of("Tank", "Mage", "Healer", "Archer"));
-		String pref = c.i4LeapTo > 0 && c.i4LeapTo < TARGETS.length ? TARGETS[c.i4LeapTo] : "Tank";
+		int to = LeapRules.find(cls() + ".i4") != null ? rule("i4") : c.i4LeapTo; // your class's I4 Done, else I4 Leap To
+		if (to <= 0) {
+			debug(why + ": I4 Done is Off, no leap");
+			return true;
+		}
+		String pref = to < TARGETS.length ? TARGETS[to] : "Tank";
 		order.remove(pref);
 		order.add(0, pref);
 		for (String cls : order) {
